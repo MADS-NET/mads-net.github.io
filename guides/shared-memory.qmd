@@ -153,10 +153,16 @@ If your consumers see torn reads, give them more headroom with more slots
 | Filter or sink on the same host, P9 plugin with `load_data_view()` | A read-only view into the slot, no copy. |
 | Any other agent on the same host (older plugins, `mads record`, C API, Python) | An ordinary binary payload: the loader copies the slot once. |
 | Any agent on another host | Nothing: a clear error that the shared-memory reference comes from a foreign host. |
+| An agent on the same host but under another OS user, or in a container with its own `/dev/shm` (IPC namespace) | Nothing: it cannot map the segment (segments are created owner-only, mode 0600). |
 
-The consequence of the last row is the **same-host rule**: enable `shm` on a
-producer only if every consumer of its topic runs on the producer's host. There
-is no bridge that copies shared blobs to remote agents yet.
+The consequence of the last two rows is the **same-host, same-user rule**:
+enable `shm` on a producer only if every consumer of its topic runs on the
+producer's host, **as the same OS user, and in the same container**. A consumer
+that breaks the rule does not fail loudly: it drops *every* blob of the topic,
+reporting it only through rate-limited warnings (the first one names the
+cause, for example "permission denied ... same OS user"). If you cannot
+guarantee the rule, leave `shm` off. There is no bridge that copies shared
+blobs to remote agents yet.
 
 ## Recording and replaying
 
@@ -233,6 +239,11 @@ The oversize contract matters: if the blob does not fit, write nothing, set
 `return_type::retry` **without losing the data**. The loader then calls the
 classic `get_output()` (or `process()`) in the same loop iteration and sends
 that blob inline.
+
+Likewise, `buf.size == 0` (no blob this time) must mean that nothing was
+written: the loader then hands the slot back untouched, and the blob previously
+published in it stays readable for slow consumers. Never scribble into
+`buf.data` unless you set `buf.size` to what you wrote.
 
 A plugin that does not opt in still benefits when its agent has `shm = true`:
 the loader copies the `get_output()` blob into a slot, which costs one copy but
