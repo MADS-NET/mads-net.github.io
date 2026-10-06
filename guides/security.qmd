@@ -127,3 +127,19 @@ auth_verbose = false
 :::callout-tip
 Also note the `auth_verbose` boolean flag: if enabled, the authentication steps are verbosely stated, helping troubleshooting authentication errors.
 :::
+
+## Local transport
+
+Agents on the broker's own host connect through its `ipc://` endpoints (Unix-domain socket files)
+rather than through tcp loopback; see [Local transport](../manual/broker.qmd#local-transport-ipc).
+An ipc peer has no IP address, so **`ip_whitelist` does not apply to it**: listing `127.0.0.1` does
+not restrict local agents. Their access control is the filesystem: the socket files live in a
+per-user runtime directory (`$XDG_RUNTIME_DIR/mads` or `/tmp/mads-<uid>`) with owner-only
+permissions, so only processes of the user running the broker can reach them. CURVE still applies
+over ipc when the broker runs with `--crypto`.
+
+Local agents running as another user cannot see the socket files, so they fall back to tcp, where
+the whitelist applies as usual. To force every connection through the whitelist, set
+`ipc = false` in `[broker]` (`transport = "tcp"` in `[agents]` only changes what well-behaved agents
+choose). `mads doctor` reports
+whether the runtime directory is owner-only.

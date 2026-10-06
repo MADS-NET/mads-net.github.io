@@ -23,6 +23,7 @@ Related guides:
 - [Network structure](../guides/structure.qmd) — the broker's role in a MADS network
 - [Service advertising and auto-discovery](../guides/auto-discovery.qmd)
 - [Security in MADS](../guides/security.qmd) (for `--crypto`)
+- [Local transport and shared memory](../guides/shared-memory.qmd) (ipc and zero-copy blobs)
 - [Services](../guides/services.qmd) (for running the broker with `-d/--daemon` as a systemd service)
 :::
 
@@ -41,13 +42,13 @@ The broker does three things, on three separate sockets, all bound (not connecte
 flowchart TB
   subgraph "Broker process"
     FE["Frontend
-(XSUB, bind)"]
+(XSUB, bind tcp + ipc)"]
     BE["Backend
-(XPUB, bind)"]
+(XPUB, bind tcp + ipc)"]
     PX["proxy_steerable
 forwards frames verbatim"]
     ST["Settings
-(REP, bind)"]
+(ROUTER, bind tcp + ipc)"]
     W["File watcher
 re-reads mads.ini every 1s"]
     D["Discovery thread
@@ -102,7 +103,7 @@ Unless `-d/--daemon` is given, the broker runs interactively and reads single ke
 | Key | Action |
 |---|---|
 | `I` | Print live statistics (messages/bytes in and out, frontend and backend). |
-| `N` | Cycle through this host's settings URIs, one per network interface — use this to find the address remote agents should connect to. |
+| `N` | Cycle through this host's settings URIs, one per network interface, plus the local `ipc://` settings endpoint when one is bound — use this to find the address remote agents should connect to. |
 | `P` | Pause forwarding. |
 | `R` | Resume forwarding. |
 | `Q` | Clean quit: stop advertising, close sockets, exit. |
@@ -132,6 +133,97 @@ in the ini requires a full broker restart — press `X` (Unix) or stop and relau
 Agents that are already running keep their old settings until they themselves restart.
 :::
 
+# Local transport (ipc)
+
+Agents running on the same machine as the broker do not need the TCP stack at all. The broker binds
+each of its three sockets **twice**: on its `tcp://` address and on an `ipc://` endpoint, a
+Unix-domain socket file. Agents on the broker's host pick the ipc endpoints automatically (see
+[Choosing the transport](source-filter-sink.qmd#choosing-the-transport)); remote agents keep using
+tcp. Nothing changes on the wire: the same frames travel over a cheaper channel.
+
+These keys live in the broker's own section, next to the addresses:
+
+```toml
+[broker]
+frontend_address = "tcp://*:9090"
+backend_address = "tcp://*:9091"
+settings_address = "tcp://*:9092"
+# ipc = true
+# ipc_dir = "/tmp/mads-1000"
+# frontend_ipc = "ipc:///tmp/mads-1000/front.ipc"
+# backend_ipc = "ipc:///tmp/mads-1000/back.ipc"
+# settings_ipc = "ipc:///tmp/mads-1000/settings.ipc"
+```
+
+| Key | Default | Meaning |
+|---|---|---|
+| `ipc` | `true` | Also bind the ipc endpoints. Ignored, with a warning, if libzmq has no ipc transport. |
+| `ipc_dir` | runtime directory | Where the socket files go. |
+| `frontend_ipc`, `backend_ipc`, `settings_ipc` | derived | Explicit `ipc://` endpoint for one socket. Needed only when that socket's tcp address has no numeric port. |
+
+## Socket files
+
+By default the socket files live in the per-user **runtime directory**:
+
+- Linux: `$XDG_RUNTIME_DIR/mads`, falling back to `/tmp/mads-<uid>`;
+- macOS: `/tmp/mads-<uid>` (`$TMPDIR` is too long for a socket path);
+- Windows: `%LOCALAPPDATA%\mads\run`.
+
+The directory is created with owner-only permissions (`0700`), and the broker refuses one owned by
+another user. Each file is named after the socket's tcp port and role, for example
+`broker-9090-front.ipc`, `broker-9091-back.ipc` and `broker-9092-settings.ipc`, so several brokers
+on one host never collide. A socket path must fit in 100 bytes, so keep a custom `ipc_dir` short.
+
+## Lifecycle
+
+- **Startup.** The broker probes each path before binding. A stale file left by a crashed broker is
+  replaced. A socket that another live process still accepts connections on, or a path that is not a
+  socket, is left alone: that endpoint is skipped with a warning. The ipc endpoints appear in the
+  startup banner next to the tcp ones.
+- **Failure.** An ipc problem never affects tcp service. An endpoint that cannot be bound is simply
+  not offered to agents.
+- **Shutdown.** On a clean exit (`Q`, `X`, or a signal in `--daemon` mode) the broker removes its
+  socket files, but only if they are still the ones it created. Ctrl-C in interactive mode leaves
+  them behind; the next broker replaces them.
+
+## The `transport` command
+
+Agents ask the settings socket what the broker offers with a `transport` request, sent right after
+the settings and timecode requests. The broker replies with one JSON frame:
+
+```json
+{
+  "host_token": "lab-pc/4c4c4544-0042-3510-8048-b4c04f4b4d32",
+  "ipc": {
+    "frontend": "ipc:///tmp/mads-1000/broker-9090-front.ipc",
+    "backend": "ipc:///tmp/mads-1000/broker-9091-back.ipc",
+    "settings": "ipc:///tmp/mads-1000/broker-9092-settings.ipc"
+  },
+  "curve": false
+}
+```
+
+`host_token` identifies the broker's machine (hostname plus machine id). An agent compares it with
+its own to decide whether it shares the broker's host. An empty ipc string means that role is not
+offered. A broker that predates the command answers with its bare version string, which agents read
+as "tcp only", so mixed-version fleets keep working.
+
+::: {.callout-note}
+## ipc and security
+`ip_whitelist` does not apply to ipc peers, which have no IP address. Their access control is the
+owner-only runtime directory: only processes of the same user can reach the sockets. CURVE, when
+enabled with `--crypto`, applies to the ipc endpoints exactly as to the tcp ones.
+:::
+
+::: {.callout-tip}
+## Windows
+ipc on Windows uses AF_UNIX sockets, which need Windows 10 or later and a libzmq built against the
+Windows 10 SDK (`afunix.h`). With a libzmq lacking ipc, the broker warns and serves tcp only, and
+agents silently stay on tcp.
+:::
+
+[`mads doctor`](doctor.qmd) shows the advertised endpoints, whether their socket files exist on this
+host, and which transport a local agent would pick.
 
 # Security
 
@@ -139,7 +231,8 @@ With `--crypto[=keyname]`, CURVE authentication is set up on **all three** socke
 backend, and settings) — not just the pub/sub pair. Two additional settings, read from the broker's
 own ini section, only take effect when `--crypto` is active:
 
-- `ip_whitelist`: an array of allowed client IPs (default: empty, meaning all IPs are allowed).
+- `ip_whitelist`: an array of allowed client IPs (default: empty, meaning all IPs are allowed). It
+  only filters tcp peers; see [Local transport](#local-transport-ipc).
 - `auth_verbose`: enable verbose authentication logging.
 
 See [Security in MADS](../guides/security.qmd) for generating keypairs (`mads --keypair`,
@@ -162,4 +255,5 @@ seconds in `--daemon` mode, or warns once and gives up when running interactivel
 # See also
 
 [mads](mads.qmd) · [federate](federate.qmd) · [Network discovery](network-discovery.qmd) ·
-[Timing and scheduling](timing-scheduling.qmd)
+[Timing and scheduling](timing-scheduling.qmd) · [doctor](doctor.qmd) ·
+[Local transport and shared memory](../guides/shared-memory.qmd)

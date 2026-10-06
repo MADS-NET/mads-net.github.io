@@ -132,6 +132,7 @@ The common options added by `add_common_options()` are:
 | `-s`, `--settings` | Settings file path or broker settings URI. |
 | `-S`, `--save-settings` | Save the loaded settings to an INI file and exit. |
 | `--settings-timeout` | Timeout in milliseconds while reading settings from the broker. |
+| `--transport` | Transport to the broker: `auto` (ipc when the broker runs on this host), `tcp` or `ipc`. |
 | `-r`, `--room` | Discover the broker settings endpoint in a service-discovery room. |
 | `--crypto` | Enable CURVE encryption for broker communication. |
 | `--keys_dir` | Directory containing CURVE key files. |
@@ -217,7 +218,9 @@ During initialization, `AgentApp` applies:
 * agent name override from `--name`;
 * agent ID from `--agent-id`;
 * CURVE encryption settings from `--crypto` and related key options;
-* settings timeout from `--settings-timeout`.
+* settings timeout from `--settings-timeout`;
+* transport override from `--transport` (see
+  [Choosing the transport](../manual/source-filter-sink.qmd#choosing-the-transport)).
 
 The loaded settings are cached and can be retrieved with:
 

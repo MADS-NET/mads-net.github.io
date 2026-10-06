@@ -23,6 +23,7 @@ Related guides:
 - [OTA Plugins](../guides/OTA_plugins.qmd) — distributing `.plugin` files via the broker
 - [Security in MADS](../guides/security.qmd) (for `--crypto`)
 - [Auto-discovery](../guides/auto-discovery.qmd) (for `--room`)
+- [Local transport and shared memory](../guides/shared-memory.qmd) (for `--transport` and `shm`)
 :::
 
 # Synopsis
@@ -76,8 +77,9 @@ These apply to all three:
 | `-d`, `--delay` *ms* | Wait this long before the first message (works around the ZeroMQ "slow joiner" problem). |
 | `-o`, `--option` *key=value* | Override a plugin setting from the CLI (repeatable); the value is coerced to bool/int/float/string automatically. |
 | `--silent` | Suppress the live status line. |
-| `-s`, `--settings` *URI* | Settings file/URI (`tcp://host:port` or a local `.ini` path). |
+| `-s`, `--settings` *URI* | Settings file/URI (`tcp://host:port`, the broker's local `ipc://path`, or a local `.ini` path). |
 | `--settings-timeout` *ms* | Timeout when reading settings from a broker (`0` = no timeout, the default). |
+| `--transport` *mode* | `auto`, `tcp` or `ipc`; see [Choosing the transport](#choosing-the-transport). |
 | `-r`, `--room[=name]` | Discover the broker via UDP instead of `--settings` (opt-in; default room `mads`). |
 | `-S`, `--save-settings` *file* | Dump the resolved settings to an ini file. |
 | `--crypto`, `--keys_dir`, `--key_broker`, `--key_client`, `--auth_verbose` | CURVE encryption for the broker connection. |
@@ -113,6 +115,86 @@ For the same plugin on multiple architectures, give each architecture its own in
 section, and set the same `pub_topic` in both so downstream consumers see one logical source.
 :::
 
+# Choosing the transport
+
+An agent reaches the broker either over tcp, at the `[agents]` `frontend_address`/`backend_address`,
+or over the broker's local `ipc://` endpoints (see [Local transport](broker.qmd#local-transport-ipc)).
+The choice is made once, at startup, from the `transport` setting:
+
+| Value | Behaviour |
+|---|---|
+| `auto` (default) | Use ipc when the broker runs on this host, tcp otherwise. |
+| `tcp` | Always use the tcp addresses, as before ipc existed. |
+| `ipc` | Use ipc, or refuse to start if it is not possible. |
+
+The `--transport` option wins over the `transport` key of the agent's own section, which wins over
+the one in `[agents]`:
+
+```toml
+[agents]
+# transport = "auto"
+
+[camera]
+transport = "tcp"   # this one always goes through tcp
+```
+
+With `auto`, the agent asks the broker which ipc endpoints it offers (the `transport` command) and
+switches to them only if **all** of these hold:
+
+- the agent's libzmq supports ipc;
+- the broker offers both the frontend and the backend ipc endpoints;
+- the broker runs on the same host: its host token matches the agent's;
+- the socket files are visible from the agent, which rules out containers that share a hostname but
+  not a filesystem.
+
+Otherwise it silently uses tcp. Settings fetched over ipc (`-s ipc:///tmp/mads-1000/broker-9092-settings.ipc`)
+prove the broker is local, so the host check is skipped, and the data sockets follow over ipc. The
+transport in use is shown in the agent's startup information.
+
+[`mads doctor`](doctor.qmd) predicts which transport an agent started on a given host would use.
+
+# Shared memory
+
+A producer that publishes large binary blobs (camera frames, point clouds) can keep them in shared
+memory instead of copying them through ZeroMQ and the broker. Only a small descriptor travels on the
+bus; consumers on the same host read the bytes in place. Enable it in the producer's section:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `shm` | `false` | Publish blobs through a shared-memory ring owned by this agent. |
+| `shm_slots` | `8` | Number of slots in the ring. |
+| `shm_slot_size` | `16777216` (16 MiB) | Size of one slot, in bytes. Larger blobs are sent inline. |
+
+```toml
+[camera]
+pub_topic = "frames"
+shm = true
+shm_slots = 8
+shm_slot_size = 8388608
+```
+
+Consumers need no setting. A `filter` or `sink` on the same host reads shared blobs directly; agents
+that do not opt in to zero-copy, `mads record`, and the C API receive an ordinary blob copy. The ring
+is **lossy**: a slow consumer may find its slot overwritten, and that message is then dropped and
+counted, never delivered half-written. A consumer on another host cannot read the ring and reports an
+error, so use `shm` only when every consumer of the topic is local.
+
+## Plugin zero-copy API (protocol P9)
+
+Plugins built against plugin protocol **9** can skip the remaining copies. All the new methods have
+copying defaults, so a P8 plugin only needs a rebuild:
+
+| Plugin | Override | Effect |
+|---|---|---|
+| `Filter`, `Sink` | `load_data_view(in, topic, BlobView blob)` | Read the blob in place. The default copies it and calls `load_data()`. |
+| `Source` | `supports_shared_output()` + `get_output_shared(out, BlobBuffer &buf)` | Write the blob straight into a ring slot. |
+| `Filter` | `supports_shared_output()` + `process_shared(out, BlobBuffer &buf)` | Same, for a filter's output. |
+
+A `BlobView` is valid only for the duration of the call (for a filter, through the following
+`process()`). If an output blob does not fit in `buf.capacity`, the plugin sets `buf.size` to the size
+it needs and returns `return_type::retry`; the loader then calls `get_output()`/`process()` and sends
+that blob inline. See the [shared-memory guide](../guides/shared-memory.qmd) for a full example.
+
 # Gotchas
 
 ::: {.callout-warning}
@@ -128,4 +210,5 @@ Two ini keys have deprecated spellings that still work but print a warning: `don
 
 # See also
 
-[mads](mads.qmd) · [plugin](plugin.qmd)
+[mads](mads.qmd) · [plugin](plugin.qmd) · [broker](broker.qmd) ·
+[Local transport and shared memory](../guides/shared-memory.qmd)

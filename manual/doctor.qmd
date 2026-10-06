@@ -51,6 +51,20 @@ By default it checks, in order:
 6. **Local port-availability sanity check.** Probes the settings file's `[broker]`
    `frontend_address`/`backend_address`/`settings_address` ports on `127.0.0.1`; a port already
    answering is reported as a likely broker-already-running collision.
+7. **Local transport (ipc).** Reports whether this libzmq supports `ipc://`, and whether the per-user
+   runtime directory that holds the socket files exists, belongs to you and is owner-only (its
+   permissions are the only access control on ipc endpoints). When the broker is reachable, doctor
+   also sends it the `transport` command, lists the ipc endpoints it advertises and whether their
+   socket files exist on this host, and predicts the transport an agent started here would pick,
+   using the agent's own rules and the settings file's `[agents] transport` value. See
+   [Local transport](broker.qmd#local-transport-ipc).
+8. **Shared-memory registry** (Linux and macOS). Lists `<runtime dir>/shm`, where every producer
+   running with `shm = true` registers its segments with its pid, and counts the **orphans**:
+   segments whose owner is no longer running, typically after a crash. They hold memory until
+   reboot; **\-\-fix** removes them. Windows frees a segment with its last handle and keeps no
+   registry.
+9. **Open-file limit.** Reports this process's descriptor limit and how many agents a broker started
+   the same way could serve.
 
 **mads-doctor** exits **0** only if every check reported **[PASS]** or **[WARN]**; any **[FAIL]**
 makes it exit **1**.
@@ -180,9 +194,30 @@ a **dangling agent**, even though it will correctly run and publish on its name'
 
 ## `--fix`
 
-**\-\-fix** attempts the one check with an unambiguous, non-destructive auto-fix: if the settings file
-is missing, it is scaffolded from the same template `mads ini` renders. **\-\-fix** only ever
-*creates* a missing file --- it never deletes or overwrites an existing one, however broken.
+**\-\-fix** attempts the checks with an unambiguous, non-destructive auto-fix:
+
+- if the settings file is missing, it is scaffolded from the same template `mads ini` renders.
+  **\-\-fix** only ever *creates* a missing file --- it never deletes or overwrites an existing one,
+  however broken;
+- if the shared-memory registry lists orphaned segments, they are unlinked and their registry entries
+  removed, exactly as a new producer does at startup. Segments whose owner is still running are never
+  touched.
+
+Here is a sample of the new local-transport and shared-memory checks, against a broker on ports
+19290--19292 and with one orphaned segment left by a crashed producer:
+
+```
+  [PASS] This libzmq supports the ipc:// transport.
+  [PASS] Runtime directory /tmp/mads-501 is owner-only.
+  [PASS] The broker advertises ipc endpoints:
+         frontend: ipc:///tmp/mads-501/broker-19290-front.ipc
+         backend: ipc:///tmp/mads-501/broker-19291-back.ipc
+         settings: ipc:///tmp/mads-501/broker-19292-settings.ipc
+  [PASS] Agents on this host would use ipc (transport = "auto").
+  [WARN] Shared-memory registry /tmp/mads-501/shm: 0 live segment(s), 1 orphan(s) (owner dead).
+         -> Run `mads doctor --fix` to unlink orphaned segments (a producer crashed without
+            cleaning up; they hold memory until reboot).
+```
 
 # Options
 
@@ -224,7 +259,8 @@ is missing, it is scaffolded from the same template `mads ini` renders. **\-\-fi
    standard output if omitted, and exit; see above.
 
 **\-\-fix**
-:  Attempt safe, non-destructive auto-fixes; see above.
+:  Attempt safe, non-destructive auto-fixes (scaffold a missing settings file, unlink orphaned
+   shared-memory segments); see above.
 
 **\-v**, **\-\-version**
 :  Show version information.
@@ -250,6 +286,13 @@ Check a specific settings file and CURVE keys, scaffolding the file if it is mis
 
 ```bash
 mads doctor -s /etc/mads/mads.ini --crypto --fix
+```
+
+Check which transport local agents would use against a broker on non-default ports, and clean up the
+shared-memory segments of crashed producers:
+
+```bash
+mads doctor --broker tcp://localhost:19292 --fix
 ```
 
 Sanity-check a whole deployment plan before running it for real:

@@ -79,6 +79,8 @@ website:
           text: "Databases and data storage"
         - href: manual/cryptography-security.qmd
           text: "Cryptography and security"
+        - href: guides/shared-memory.qmd
+          text: "Local transport and shared memory"
       - href: guides.qmd
         text: "Guides"
       - text: "Presentations"
