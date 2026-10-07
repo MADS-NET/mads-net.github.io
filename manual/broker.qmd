@@ -160,6 +160,19 @@ settings_address = "tcp://*:9092"
 | `ipc` | `true` | Also bind the ipc endpoints. Ignored, with a warning, if libzmq has no ipc transport. |
 | `ipc_dir` | runtime directory | Where the socket files go. |
 | `frontend_ipc`, `backend_ipc`, `settings_ipc` | derived | Explicit `ipc://` endpoint for one socket. Needed only when that socket's tcp address has no numeric port. |
+| `ipc_sndbuf`, `ipc_rcvbuf` | 1048576 (1 MiB) | Kernel buffer size of the ipc connections only, in bytes; `0` keeps the OS default. Read from `[broker]`, then `[agents]`; agents use the same keys (their own section first, then `[agents]`). |
+
+::: {.callout-note}
+## Why ipc needs bigger buffers
+
+The OS gives Unix-domain sockets small buffers by default: 8 KiB on macOS. A 1 MiB message then
+needs over a hundred refills per hop, which caps ipc at about 1.4 GB/s per hop and makes it
+*slower* than loopback tcp for messages of a few hundred KiB and up. With 1 MiB buffers the same
+hop moves about 30 GB/s, and ipc beats tcp at every message size. The buffer size applies to the
+ipc endpoints only: the tcp endpoints of the same broker sockets keep the plain `sndbuf`/`rcvbuf`
+settings, or the OS default and its autotuning. MADS builds libzmq with a small patch for this,
+since stock libzmq 4.3.5 applies socket buffer sizes to tcp only.
+:::
 
 ## Socket files
 
