@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Paolo Bosetti">
+<meta name="dcterms.date" content="2026-11-26">
+
+<title>MADS v3.0</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/cookie-consent/cookie-consent.js"></script>
+<link href="../site_libs/cookie-consent/cookie-consent.css" rel="stylesheet">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-47407c29e8f0cbb45854e90f85b31c93.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-29bebc711971320925fa0dba636024dd.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-47407c29e8f0cbb45854e90f85b31c93.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-62bd3e1c1a29cc34ff4cded26900f697.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-bae8d4656c115e6391bc19e11c0c4183.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-62bd3e1c1a29cc34ff4cded26900f697.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/quarto-contrib/bootstrap-icons-1.11.1/all.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-L37VBCVVQW"></script>
+
+<script type="text/plain" cookie-consent="tracking">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-L37VBCVVQW', { 'anonymize_ip': true});
+</script>
+
+<script type="text/javascript" charset="UTF-8">
+document.addEventListener('DOMContentLoaded', function () {
+cookieconsent.run({
+  "notice_banner_type":"simple",
+  "consent_type":"express",
+  "palette":"light",
+  "language":"en",
+  "page_load_consent_levels":["strictly-necessary"],
+  "notice_banner_reject_button_hide":false,
+  "preferences_center_close_button_hide":false,
+  "website_name":""
+  ,
+"language":"en"
+  });
+});
+</script> 
+  
+
+
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../images/logo_white.png" alt="" class="navbar-logo light-content">
+    <img src="../images/logo_white.png" alt="" class="navbar-logo dark-content">
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-introduction" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Introduction</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-introduction">    
+        <li>
+    <a class="dropdown-item" href="../start.html">
+ <span class="dropdown-text">Start here</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../why.html">
+ <span class="dropdown-text">Why MADS?</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../interfaces.html">
+ <span class="dropdown-text">Interfaces</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../who_is_using.html">
+ <span class="dropdown-text">Use cases</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../flyer.pdf">
+ <span class="dropdown-text">Flyer</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../manual"> 
+<span class="menu-text">Documentation</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-commands" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Commands</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-commands">    
+        <li>
+    <a class="dropdown-item" href="../manual/mads.html">
+ <span class="dropdown-text">mads command</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/broker.html">
+ <span class="dropdown-text">Broker</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/plugin.html">
+ <span class="dropdown-text">Plugin</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/source-filter-sink.html">
+ <span class="dropdown-text">Source / Filter / Sink</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/logger.html">
+ <span class="dropdown-text">Logger</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/feedback-perf_assess.html">
+ <span class="dropdown-text">Feedback / Perf Assess</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/inspect_plugin.html">
+ <span class="dropdown-text">Inspect Plugin</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/federate.html">
+ <span class="dropdown-text">Federate</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/fsm.html">
+ <span class="dropdown-text">FSM</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/package.html">
+ <span class="dropdown-text">Package</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/dealer-worker.html">
+ <span class="dropdown-text">Dealer / Worker</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/rust-loaders.html">
+ <span class="dropdown-text">Rust Loaders</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-concepts" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Concepts</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-concepts">    
+        <li>
+    <a class="dropdown-item" href="../manual/network-discovery.html">
+ <span class="dropdown-text">Network discovery</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/message-routing.html">
+ <span class="dropdown-text">Message routing and topics</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/plugins-extensions.html">
+ <span class="dropdown-text">Plugins and extensions</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/timing-scheduling.html">
+ <span class="dropdown-text">Timing and scheduling</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/message-queues.html">
+ <span class="dropdown-text">Message queues</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/databases-storage.html">
+ <span class="dropdown-text">Databases and data storage</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/cryptography-security.html">
+ <span class="dropdown-text">Cryptography and security</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../guides/shared-memory.html">
+ <span class="dropdown-text">Local transport and shared memory</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../guides.html"> 
+<span class="menu-text">Guides</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-presentations" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Presentations</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-presentations">    
+        <li>
+    <a class="dropdown-item" href="../presentations/intro.html">
+ <span class="dropdown-text"><img src="../images/logo.svg" style="height: 0.9em; vertical-align: -0.125em; margin: 0; padding: 0; filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.2));"> Intro</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../presentations/gorini.html">
+ <span class="dropdown-text">Scuola Gorini 2026</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://git.new/MADS"> 
+<span class="menu-text"><i class="bi-cloud-arrow-down-fill " style="" role="img" aria-hidden="true"></i> Get MADS</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html"> 
+<span class="menu-text"><i class="bi-question-circle-fill " style="" role="img" aria-hidden="true"></i> About</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-bi-github" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+      <i class="bi bi-github" role="img">
+</i> 
+ <span class="menu-text"></span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-bi-github">    
+        <li>
+    <a class="dropdown-item" href="https://github.com/pbosetti/mads">
+ <span class="dropdown-text">Source Code</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://github.com/pbosetti/MADS/issues">
+ <span class="dropdown-text">Issues</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://github.com/MADS-Net">
+ <span class="dropdown-text">Plugins</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <div id="quarto-announcement" data-announcement-id="bac4023a3167daaad50509f0325463c0" class="alert alert-warning hidden"><div class="quarto-announcement-content">
+<p>Don’t miss the new <span style="font-weight:bold">MADSCode extension</span> for Visual Studio Code! <a href="https://marketplace.visualstudio.com/items?itemName=MADS-Net.madscode">Learn more <i class="bi-link " style="" role="img" aria-hidden="true"></i></a></p>
+</div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#new-features" id="toc-new-features" class="nav-link active" data-scroll-target="#new-features">New features</a>
+  <ul class="collapse">
+  <li><a href="#faster-communication-on-the-same-computer" id="toc-faster-communication-on-the-same-computer" class="nav-link" data-scroll-target="#faster-communication-on-the-same-computer">Faster communication on the same computer</a></li>
+  <li><a href="#a-graphical-editor-for-mads.ini" id="toc-a-graphical-editor-for-mads.ini" class="nav-link" data-scroll-target="#a-graphical-editor-for-mads.ini">A graphical editor for <code>mads.ini</code></a></li>
+  <li><a href="#live-data-dashboard" id="toc-live-data-dashboard" class="nav-link" data-scroll-target="#live-data-dashboard">Live data dashboard</a></li>
+  <li><a href="#a-full-screen-broker-console" id="toc-a-full-screen-broker-console" class="nav-link" data-scroll-target="#a-full-screen-broker-console">A full-screen broker console</a></li>
+  <li><a href="#mongodb-logging-is-now-a-plugin" id="toc-mongodb-logging-is-now-a-plugin" class="nav-link" data-scroll-target="#mongodb-logging-is-now-a-plugin">MongoDB logging is now a plugin</a></li>
+  <li><a href="#packages-choose-a-release-see-the-history" id="toc-packages-choose-a-release-see-the-history" class="nav-link" data-scroll-target="#packages-choose-a-release-see-the-history">Packages: choose a release, see the history</a></li>
+  <li><a href="#smaller-improvements" id="toc-smaller-improvements" class="nav-link" data-scroll-target="#smaller-improvements">Smaller improvements</a></li>
+  </ul></li>
+  <li><a href="#updating-from-mads-v2" id="toc-updating-from-mads-v2" class="nav-link" data-scroll-target="#updating-from-mads-v2">Updating from MADS v2</a>
+  <ul class="collapse">
+  <li><a href="#upgrade-everything-at-once" id="toc-upgrade-everything-at-once" class="nav-link" data-scroll-target="#upgrade-everything-at-once">1. Upgrade everything at once</a></li>
+  <li><a href="#rebuild-your-plugins" id="toc-rebuild-your-plugins" class="nav-link" data-scroll-target="#rebuild-your-plugins">2. Rebuild your plugins</a></li>
+  <li><a href="#check-the-new-defaults" id="toc-check-the-new-defaults" class="nav-link" data-scroll-target="#check-the-new-defaults">3. Check the new defaults</a></li>
+  <li><a href="#if-you-use-the-mongodb-logger" id="toc-if-you-use-the-mongodb-logger" class="nav-link" data-scroll-target="#if-you-use-the-mongodb-logger">4. If you use the MongoDB logger</a></li>
+  <li><a href="#if-you-write-c-agents" id="toc-if-you-write-c-agents" class="nav-link" data-scroll-target="#if-you-write-c-agents">5. If you write C++ agents</a></li>
+  <li><a href="#if-you-build-mads-from-source" id="toc-if-you-build-mads-from-source" class="nav-link" data-scroll-target="#if-you-build-mads-from-source">6. If you build MADS from source</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">MADS v3.0</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">v3</div>
+    <div class="quarto-category">changes</div>
+    <div class="quarto-category">ipc</div>
+    <div class="quarto-category">shared memory</div>
+    <div class="quarto-category">mads-ini</div>
+    <div class="quarto-category">dashboard</div>
+    <div class="quarto-category">plugin</div>
+    <div class="quarto-category">mongodb</div>
+  </div>
+  </div>
+
+
+<div class="quarto-title-meta-author">
+  <div class="quarto-title-meta-heading">Author</div>
+  <div class="quarto-title-meta-heading">Affiliation</div>
+  
+    <div class="quarto-title-meta-contents">
+    <p class="author">Paolo Bosetti </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            University of Trento
+          </p>
+      </div>
+  </div>
+
+<div class="quarto-title-meta">
+
+      
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">November 26, 2026</p>
+    </div>
+  </div>
+  
+    <div>
+    <div class="quarto-title-meta-heading">Modified</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">November 26, 2026</p>
+    </div>
+  </div>
+    
+  </div>
+  
+<div>
+  <div class="abstract">
+    <div class="block-title">Abstract</div>
+    <p>MADS v3.0 brings a faster local transport for agents running next to the broker, a graphical editor for <code>mads.ini</code> that can also edit the settings of a running broker, a live data dashboard, a full-screen broker console and a number of smaller improvements. It is a major release: v3 components do not talk to v2 components, so read the second part of this guide before upgrading.</p>
+  </div>
+</div>
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This guide describes <strong>MADS v3.x</strong>. A v3 broker refuses v2 agents and vice versa: upgrade the broker and <strong>all</strong> the agents of a network together.</p>
+</div>
+</div>
+<section id="new-features" class="level1">
+<h1>New features</h1>
+<section id="faster-communication-on-the-same-computer" class="level2">
+<h2 class="anchored" data-anchor-id="faster-communication-on-the-same-computer">Faster communication on the same computer</h2>
+<p>Until v2, every agent talked to the broker over TCP, even when both ran on the same computer. In v3, when an agent finds the broker <strong>on its own host</strong>, it connects through <strong>ipc sockets</strong> (Unix domain sockets, also available on Windows 10 and later), which skip the whole network stack. Agents on other hosts keep using TCP, and the broker serves both at the same time.</p>
+<p>You do not need to change anything: the new <code>transport = "auto"</code> default picks ipc when it can, and falls back to TCP otherwise. The startup banner of each agent tells you which transport it is using.</p>
+<p>For agents that exchange large binary payloads (images, point clouds, long data buffers), v3 goes one step further with <strong>shared memory</strong>: with <code>shm = true</code> in an agent’s section, the payload is written once into a shared-memory ring and only a small reference travels through the broker. Consumers read the bytes in place, with no copies.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[camera]</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">shm</span> <span class="op">=</span> <span class="cn">true</span>          <span class="co"># publish blobs through shared memory</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="dt">shm_slots</span> <span class="op">=</span> <span class="dv">8</span>       <span class="co"># ring size (default 8)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Shared memory only works when all the consumers run on the producer’s computer, as the same user and in the same container. See the <a href="../guides/ipc_shm.html">Local Transport and Shared Memory</a> guide for the details and the benchmarks.</p>
+<p><code>mads doctor</code> has two new checks: one for the local transport (ipc support, runtime folder, which transport an agent would select), and one that lists the shared-memory segments and cleans up those left behind by crashed agents (<code>mads doctor --fix</code>).</p>
+</section>
+<section id="a-graphical-editor-for-mads.ini" class="level2">
+<h2 class="anchored" data-anchor-id="a-graphical-editor-for-mads.ini">A graphical editor for <code>mads.ini</code></h2>
+<p><code>mads ini</code> now opens <strong><code>mads-ini</code></strong>, a node editor for the settings file. Each agent is a node, and each topic that one agent publishes and another subscribes to is a link. You can add agents from a palette, connect them by dragging, edit their settings with typed widgets, and spot misspelled or dangling topics in the <em>Problems</em> list. The file stays a plain <code>mads.ini</code>: comments are preserved, and you can keep editing it by hand.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/mads_ini_overview.png" class="img-fluid figure-img"></p>
+<figcaption>The <code>mads.ini</code> editor: palette on the left, agents and topics in the middle, inspector on the right.</figcaption>
+</figure>
+</div>
+<p>The same tool works without a GUI, which is handy in scripts and over SSH:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mads</span> ini <span class="at">--check</span> mads.ini                 <span class="co"># lint: exit 0 clean, 1 warnings, 2 errors</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">mads</span> ini <span class="at">--get</span> broker.settings_address    <span class="co"># print a value</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">mads</span> ini <span class="at">--set</span> agents.timecode_fps=50     <span class="co"># change a value, keeping comments</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The editor can also <strong>edit the settings of a running broker from another computer</strong>. This is off by default; once enabled on the broker (<code>[broker] remote_edit = true</code>), it is protected by CURVE keys and, optionally, by a password, and the broker reloads the file as soon as you save it. The <a href="../guides/mads_ini.html">mads.ini editor</a> guide covers the editor and remote editing in depth.</p>
+</section>
+<section id="live-data-dashboard" class="level2">
+<h2 class="anchored" data-anchor-id="live-data-dashboard">Live data dashboard</h2>
+<p>The new <strong><code>mads dashboard</code></strong> command (<code>mads-dashboard</code> on Windows) is a desktop app that connects to a broker, receives the messages published by the agents, and plots them live. You build the layout by right-clicking a field in the <em>Sources</em> tree and choosing a view: time series, readouts, XY and 3D trajectories, histograms, spectra, box plots and heat maps.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/v3_dashboard.png" class="img-fluid figure-img"></p>
+<figcaption>The dashboard plotting live data. Note the <code>connected ipc://…</code> label in the top bar: the dashboard runs on the broker’s computer, so it uses the local transport.</figcaption>
+</figure>
+</div>
+<p>Some things worth knowing:</p>
+<ul>
+<li>connect with <code>mads dashboard -s tcp://&lt;broker&gt;:9092</code>, or by room discovery with <code>mads dashboard -r</code>; the topics you pass on the command line are subscription filters (MQTT wildcards allowed);</li>
+<li>the <strong>Timeline</strong> at the bottom pauses the display (or press Space) and lets you scroll back through the buffered data; all the views follow it;</li>
+<li>small <strong>Lua scripts</strong> (the <em>Scripts</em> tab) compute derived data, such as filters, spectrograms or Euler angles, that you can plot like any other field; a few examples are installed;</li>
+<li><strong>File → Export HDF5</strong> saves the whole session, or just the current time window;</li>
+<li>the layout is saved on exit and restored at the next start; <strong>File → Save layout…</strong> keeps named layouts for different setups.</li>
+</ul>
+<p>The dashboard is part of the GUI apps, so it comes with the standard installers.</p>
+</section>
+<section id="a-full-screen-broker-console" class="level2">
+<h2 class="anchored" data-anchor-id="a-full-screen-broker-console">A full-screen broker console</h2>
+<p>When started in a terminal, <code>mads broker</code> now shows a single, always up-to-date screen instead of a scrolling log: version, room and status at the top, then the endpoints (TCP and ipc), the address agents should connect to, the traffic counters, and the most recent log messages.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/v3_broker.png" class="img-fluid figure-img"></p>
+<figcaption>The broker console. The keys at the bottom pause and resume the network, toggle the traffic counters (I), cycle the settings address (N), reload the settings (X) and quit (Q).</figcaption>
+</figure>
+</div>
+<p>The broker also reloads <code>mads.ini</code> reliably when it is changed on disk. In v2, saving the file with some editors made the broker stop noticing further changes.</p>
+</section>
+<section id="mongodb-logging-is-now-a-plugin" class="level2">
+<h2 class="anchored" data-anchor-id="mongodb-logging-is-now-a-plugin">MongoDB logging is now a plugin</h2>
+<p>The MongoDB logger has moved out of MADS and into the <strong><code>mongodb.plugin</code></strong> package, together with the replay plugin. Install both with:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mads</span> package <span class="at">-i</span> mongodb.plugin</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The plugin writes exactly the same documents as the old <code>mads logger</code> (one collection per topic, same indexes) and reads the same <code>[logger]</code> section, so existing databases and analysis scripts keep working. It still publishes its paused/running status on the <code>logger_status</code> topic, now at a configurable rate (<code>status_period_ms</code>, default 1000). See the MongoDB and <a href="../guides/replay.html">MongoDB Replay</a> guides.</p>
+<p>Moving the logger out also makes MADS smaller and quicker to build: the MongoDB drivers are no longer bundled.</p>
+</section>
+<section id="packages-choose-a-release-see-the-history" class="level2">
+<h2 class="anchored" data-anchor-id="packages-choose-a-release-see-the-history">Packages: choose a release, see the history</h2>
+<p><code>mads package</code> can now install a <strong>specific release</strong> of a package, which is useful to stay on a known-good version or to go back after a problematic update:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mads</span> package <span class="at">-i</span> mongodb.plugin             <span class="co"># the latest release, as before</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">mads</span> package <span class="at">-i</span> mongodb.plugin@v3.0.0      <span class="co"># exactly this release</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>and <code>mads package --list --verbose</code> shows the release history of each package, newest first:</p>
+<pre><code>mongodb.plugin    https://github.com/MADS-NET/mongodb_plugin
+  type: plugin
+  latest release: v3.0.0
+  releases: v3.0.0
+  mongodb-3.0.0-darwin-universal.zip (4071 KiB)</code></pre>
+<p>See the <a href="../guides/package.html">MADS packages</a> guide.</p>
+</section>
+<section id="smaller-improvements" class="level2">
+<h2 class="anchored" data-anchor-id="smaller-improvements">Smaller improvements</h2>
+<ul>
+<li><strong>Beta releases.</strong> <code>mads beta</code> lists the beta releases of the next version (tags like <code>v3.1.0-beta1</code>), with download links for your platform. <code>mads update</code> still shows only the stable release.</li>
+<li><strong><code>mads play</code></strong> can loop a recording forever with <code>-l/--loop</code>, shifting the timestamps forward on each pass so they keep increasing; <code>--rate</code> now follows the requested rate accurately, and Ctrl-C stops it cleanly with its summary.</li>
+<li><strong><code>mads top</code> and <code>mads echo</code></strong> work without a <code>[top]</code>/<code>[echo]</code> section: they then subscribe to every topic. This is convenient with <code>-r</code> (room discovery) on a network you don’t know yet.</li>
+<li><strong><code>mads --keypair</code></strong> writes the secret key readable only by its owner.</li>
+<li><strong><code>mads plugin --zero-copy</code></strong> generates a plugin skeleton that reads and writes shared-memory blobs directly (see <a href="../guides/plugins.html">Plugins</a>).</li>
+<li>The <strong>Android</strong> package is now a plain SDK archive (<code>lib/</code>, <code>include/</code>), ready to drop into an Android project.</li>
+</ul>
+</section>
+</section>
+<section id="updating-from-mads-v2" class="level1">
+<h1>Updating from MADS v2</h1>
+<p>Most users only need the first three steps. The rest applies if you use the MongoDB logger, write your own agents or plugins, or build MADS from source.</p>
+<section id="upgrade-everything-at-once" class="level2">
+<h2 class="anchored" data-anchor-id="upgrade-everything-at-once">1. Upgrade everything at once</h2>
+<p>v3 and v2 components <strong>cannot be mixed</strong>: when an agent asks the broker for its settings, both check their <code>MAJOR.MINOR</code> version, and a mismatch stops the agent. Install v3 on <strong>every</strong> computer of your MADS network (from the <a href="https://git.new/mads">release page</a> or with your package manager), then restart the broker and the agents.</p>
+<p><code>mads -v</code> and <code>mads doctor</code> tell you which version is running on each machine.</p>
+</section>
+<section id="rebuild-your-plugins" class="level2">
+<h2 class="anchored" data-anchor-id="rebuild-your-plugins">2. Rebuild your plugins</h2>
+<p>The plugin protocol moves from version 8 to <strong>9</strong>. A v3 loader refuses plugins built for an older protocol, with a message asking you to rebuild them. Plugins built for a <em>newer</em> protocol are refused too, instead of crashing.</p>
+<ul>
+<li><strong>Plugins installed with <code>mads package</code>:</strong> reinstall them. Releases built for v3 are picked automatically.</li>
+<li><strong>Your own plugins:</strong> update the build files and rebuild. No change to the source code is needed:</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> my_plugin</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">mads</span> plugin <span class="at">--update</span> .</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> <span class="at">-rf</span> build/plugin-<span class="pp">*</span>          <span class="co"># force CMake to fetch the new plugin base class</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">-Bbuild</span> <span class="kw">&amp;&amp;</span> <span class="fu">cmake</span> <span class="at">--build</span> build</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>mads inspect_plugin my.plugin</code> tells you whether a plugin file matches the protocol of the installed MADS.</p>
+</section>
+<section id="check-the-new-defaults" class="level2">
+<h2 class="anchored" data-anchor-id="check-the-new-defaults">3. Check the new defaults</h2>
+<p>A few behaviors have changed. They need no action, but it’s better to know about them:</p>
+<ul>
+<li><p><strong>Local agents use ipc.</strong> Agents running on the broker’s computer now connect over ipc sockets instead of TCP. If you need TCP everywhere (for example, to capture the traffic with Wireshark, or because an external tool talks to the broker’s TCP ports), set it in <code>mads.ini</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[agents]</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dt">transport</span> <span class="op">=</span> <span class="st">"tcp"</span>      <span class="co"># also per agent, or with --transport tcp</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Note that <code>ip_whitelist</code> does not apply to ipc peers: they are already restricted to your user account by the permissions of the runtime folder. CURVE encryption, if enabled, still applies.</p></li>
+<li><p><strong><code>mads ini</code> opens the editor.</strong> A bare <code>mads ini</code> used to print the settings template; now it opens the graphical editor on <code>./mads.ini</code>, or on <code>&lt;prefix&gt;/etc/mads.ini</code>, or on a new document. Use <code>mads ini --print</code> for the old behavior, for example in scripts that do <code>mads ini &gt; mads.ini</code>. Installations without the GUI still print the template.</p></li>
+<li><p><strong>mads-chat settings have moved</strong> to a per-user folder: <code>~/Library/Application Support/MADS</code> on macOS, <code>~/.config/mads</code> on Linux, <code>%APPDATA%\MADS</code> on Windows. An existing <code>mads_chat_settings.json</code> in the current folder is copied there at the first start, and can then be deleted.</p></li>
+</ul>
+</section>
+<section id="if-you-use-the-mongodb-logger" class="level2">
+<h2 class="anchored" data-anchor-id="if-you-use-the-mongodb-logger">4. If you use the MongoDB logger</h2>
+<p>The <code>mads logger</code> agent has been replaced by <code>mongodb.plugin</code> (see <a href="#mongodb-logging-is-now-a-plugin">above</a>). To migrate:</p>
+<ol type="1">
+<li>install the plugin: <code>mads package -i mongodb.plugin</code>;</li>
+<li>start the logger with <code>mads filter mongodb.plugin -n logger -b</code>. Your <code>[logger]</code> section is used as it is.</li>
+</ol>
+<p><code>mads logger</code> still works as a shortcut for the command above, and prints a deprecation warning. Its command-line options have changed:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>v2</th>
+<th>v3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>mads logger -m URI</code></td>
+<td><code>mads logger -o mongo_uri=URI</code></td>
+</tr>
+<tr class="even">
+<td><code>mads logger -p</code></td>
+<td><code>mads logger -o initially_paused=true</code></td>
+</tr>
+<tr class="odd">
+<td><code>--echo</code>, <code>--file</code>, <code>--array</code>, <code>--no-mongo</code>, <code>--cross</code></td>
+<td>removed</td>
+</tr>
+</tbody>
+</table>
+<p>If your <code>director.toml</code> or launch scripts start <code>mads logger</code> with any of these options, update them. The replay plugin (<code>mads source replay.plugin</code>) is no longer bundled with MADS either: it comes with the same package.</p>
+</section>
+<section id="if-you-write-c-agents" class="level2">
+<h2 class="anchored" data-anchor-id="if-you-write-c-agents">5. If you write C++ agents</h2>
+<p>Agents that link to the MADS library (<code>MadsCore</code>) must be <strong>recompiled</strong> against v3.</p>
+<p>The installed headers have moved into a <code>mads/</code> folder, so that they don’t clash with other libraries installed in the same prefix. Update your includes:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode cpp code-with-copy"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">// v2</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;agent.hpp&gt;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co">// v3</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;mads/agent.hpp&gt;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The same applies to <code>agent_app.hpp</code>, <code>mads.hpp</code> and the other MADS headers. The bundled third-party headers (nlohmann/json, toml++, cxxopts, rang, ZeroMQ) are now in <code>&lt;prefix&gt;/include/mads/vendor</code>. If you build with CMake and link <code>Mads::Mads</code>, both folders are added for you, so <code>#include &lt;nlohmann/json.hpp&gt;</code> keeps working unchanged:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode cmake code-with-copy"><code class="sourceCode cmake"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">find_package</span>(Mads <span class="ot">REQUIRED</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="kw">target_link_libraries</span>(<span class="bn">my_agent</span> <span class="ot">PRIVATE</span> <span class="bn">Mads::Mads</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A few internal headers are no longer installed, and the unused <code>dummy.hpp</code> and <code>metadata.hpp</code> are gone. If your code included one of them, please <a href="https://github.com/pbosetti/MADS/issues">open an issue</a> describing your use case.</p>
+<p>The changes to the <code>Agent</code> class are additive: existing code compiles unchanged, and new methods expose the transport and the shared-memory features.</p>
+</section>
+<section id="if-you-build-mads-from-source" class="level2">
+<h2 class="anchored" data-anchor-id="if-you-build-mads-from-source">6. If you build MADS from source</h2>
+<ul>
+<li>CMake <strong>3.24</strong> or newer is required.</li>
+<li>The <code>MADS_ENABLE_MONGOCXX</code> option is gone, together with the bundled MongoDB drivers.</li>
+<li>The dashboard is built with the other GUI apps when <code>MADS_ENABLE_GUI</code> is on. It is downloaded during configuration, so the first build takes a little longer.</li>
+</ul>
+<p>The full list of changes, including those for developers, is in the <a href="https://github.com/pbosetti/MADS/blob/v3/CHANGES.md">changelog</a>.</p>
+
+
+</section>
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/mads-net\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Paolo Bosetti, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">BY-NC-SA4.0</a></p>
+</div>   
+    <div class="nav-footer-center">
+
+<div class="cookie-consent-footer"><a href="#" id="open_preferences_center">Cookie Preferences</a></div></div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
