@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MADS v3 — Shared-memory data plane, interactive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Rubik:wght@400;500&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --ink:#1A1A1A; --paper:#F9F9F9; --orange:#DA6A15; --orange-d:#A84F0C; --pink:#E0245E;
+  --a:#2563A8; --b:#0F7A63; --mute:#5C5C5C; --line:#D9D6D0; --card:#FFFFFF;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Open Sans",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+h1,h2,h3{font-family:Rubik,system-ui,sans-serif;font-weight:500;margin:0}
+h1{font-size:1.45rem}
+h2{font-size:1.05rem;margin-bottom:6px}
+.sub{color:var(--mute);margin:4px 0 12px}
+code,.mono{font-family:"Fira Code",ui-monospace,monospace;font-size:.88em}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+svg{display:block;width:100%;height:auto}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);background:#FCFBF9}
+button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer;color:var(--ink)}
+button:hover{border-color:var(--orange)}
+button.primary{background:var(--orange-d);color:#fff;border-color:var(--orange-d)}
+button[aria-pressed="true"]{background:#FBE9DC;border-color:var(--orange)}
+.toolbar .sep{flex:1}
+.toolbar label{font-size:.85rem;color:var(--mute);display:flex;align-items:center;gap:6px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card.a{border-top:4px solid var(--a)} .card.b{border-top:4px solid var(--b)} .card.p{border-top:4px solid var(--orange)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
+.row label{font-size:.88rem}
+.row output{font-family:"Fira Code",monospace;font-size:.85rem;min-width:70px;text-align:right}
+input[type=range]{width:100%;accent-color:var(--orange-d)}
+select{font:inherit;font-size:.88rem;padding:6px;border-radius:6px;border:1px solid var(--line);background:#fff}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:.85rem;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.stats b{font-family:"Fira Code",monospace;font-weight:500}
+.verdict{margin-top:8px;font-size:.88rem;padding:8px 10px;border-radius:8px;background:#F3F1EC}
+.verdict.bad{background:#FDE7EE;color:#7A0F33}
+.verdict.good{background:#E6F2EE;color:#0B4D3F}
+.verdict.warn{background:#FBEEDF;color:#6B3A0A}
+.theory{margin-top:6px;font-size:.82rem;color:var(--mute)}
+.concepts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+@media (max-width:860px){.concepts{grid-template-columns:1fr}}
+.concepts p{margin:6px 0;font-size:.9rem}
+.log{font-family:"Fira Code",monospace;font-size:.78rem;color:var(--mute);padding:8px 12px;border-top:1px solid var(--line);min-height:5.4em;white-space:pre-wrap}
+.foot{font-size:.8rem;color:var(--mute);margin-top:12px}
+body.embed .hdr{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hdr">
+  <h1>Shared-memory data plane in MADS v3</h1>
+  <p class="sub">One source with <code>shm = true</code>, the broker and two sinks on the same host. Blobs are written once into a ring of slots; only a descriptor (slot, sequence number) travels through the broker. Change the rates and watch what each sink actually gets.</p>
+</header>
+
+<div class="stage">
+<svg id="svg" viewBox="0 0 1100 600" role="img" aria-label="Animated diagram: a source writes frames into a ring of shared-memory slots and sends small descriptors through the broker to two sinks, which read the frames in place from the ring.">
+  <defs>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#FBE0CB"/><rect width="4" height="8" fill="#DA6A15"/>
+    </pattern>
+    <marker id="arrO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#DA6A15"/></marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9A968E"/></marker>
+  </defs>
+
+  <!-- lanes -->
+  <text x="20" y="22" font-family="Rubik" font-size="13" fill="#5C5C5C">CONTROL PLANE · ipc sockets · descriptors of a few tens of bytes</text>
+  <text x="340" y="590" font-family="Rubik" font-size="13" fill="#5C5C5C">DATA PLANE · the blob bytes never leave this segment</text>
+
+  <!-- static wires -->
+  <path d="M200,255 Q320,70 470,70" fill="none" stroke="#C9C5BD" stroke-width="2" marker-end="url(#arrG)"/>
+  <path d="M630,62 Q760,62 878,120" fill="none" stroke="#C9C5BD" stroke-width="2" marker-end="url(#arrG)"/>
+  <path d="M630,82 Q840,110 878,410" fill="none" stroke="#C9C5BD" stroke-width="2" marker-end="url(#arrG)"/>
+
+  <!-- shared memory panel -->
+  <rect x="330" y="150" width="440" height="420" rx="16" fill="#FCF8F4" stroke="#DA6A15" stroke-dasharray="6 5"/>
+  <text x="346" y="174" font-family="Fira Code" font-size="12" fill="#A84F0C">/dev/shm · producer's ring · mode 0600</text>
+  <text id="ringGeom" x="346" y="192" font-family="Fira Code" font-size="12" fill="#5C5C5C"></text>
+  <g id="ring"></g>
+  <g id="ringMarks"></g>
+
+  <!-- source -->
+  <g>
+    <rect x="30" y="230" width="170" height="130" rx="12" fill="#fff" stroke="#DA6A15" stroke-width="2"/>
+    <text x="46" y="256" font-family="Rubik" font-size="17">Source</text>
+    <text x="46" y="276" font-family="Fira Code" font-size="11" fill="#5C5C5C">mads source camera</text>
+    <text x="46" y="292" font-family="Fira Code" font-size="11" fill="#5C5C5C">shm = true</text>
+    <text id="srcRate" x="46" y="316" font-family="Fira Code" font-size="12"></text>
+    <text id="srcState" x="46" y="342" font-family="Fira Code" font-size="12" fill="#A84F0C"></text>
+  </g>
+  <path id="writeLine" d="" fill="none" stroke="#DA6A15" stroke-width="2.5" marker-end="url(#arrO)"/>
+
+  <!-- broker -->
+  <rect x="470" y="34" width="160" height="70" rx="12" fill="#1A1A1A"/>
+  <text x="550" y="62" text-anchor="middle" font-family="Rubik" font-size="17" fill="#fff">Broker</text>
+  <text x="550" y="84" text-anchor="middle" font-family="Fira Code" font-size="11" fill="#E8E4DD">forwards descriptors only</text>
+
+  <!-- sinks -->
+  <g id="sinkA"></g>
+  <g id="sinkB"></g>
+  <g id="readLines"></g>
+  <g id="tokens"></g>
+</svg>
+<div class="toolbar">
+  <button id="play" class="primary" type="button">Pause</button>
+  <button id="step" type="button">Step one frame</button>
+  <button id="reset" type="button">Reset</button>
+  <label for="speed">Playback <input id="speed" type="range" min="0" max="100" value="41" style="width:120px"> <output id="speedOut" class="mono"></output></label>
+  <span class="sep"></span>
+  <span style="font-size:.85rem;color:var(--mute)">Scenarios:</span>
+  <button type="button" data-preset="0" aria-pressed="true">Fast + slow (LKV)</button>
+  <button type="button" data-preset="1">Slow + queued</button>
+  <button type="button" data-preset="2">Ring too short</button>
+  <button type="button" data-preset="3">Copy instead of view</button>
+</div>
+<div class="log" id="log" aria-live="polite"></div>
+</div>
+
+<div class="grid">
+  <section class="card p" aria-labelledby="hp">
+    <h2 id="hp">Source (producer)</h2>
+    <div class="row"><label for="fpub">Publish rate \(f_\text{pub}\)</label><output id="fpubOut"></output></div>
+    <input id="fpub" type="range" min="1" max="60" value="20">
+    <div class="row"><label for="nslots"><code>shm_slots</code> \(N\)</label><output id="nOut"></output></div>
+    <input id="nslots" type="range" min="2" max="16" value="8">
+    <div class="theory" id="thP"></div>
+  </section>
+  <section class="card a" aria-labelledby="ha">
+    <h2 id="ha">Sink A</h2>
+    <div class="row"><label for="tcA">Processing time \(T_c\)</label><output id="tcAOut"></output></div>
+    <input id="tcA" type="range" min="5" max="400" value="20">
+    <div class="row"><label for="dlA">Delivery</label>
+      <select id="dlA"><option value="queued">Queued (default)</option><option value="lkv">Last known value (queue_size = 1)</option></select></div>
+    <div class="row"><label for="rmA">Read</label>
+      <select id="rmA"><option value="view">Zero-copy view (load_data_view)</option><option value="copy">Copy (load_data)</option></select></div>
+    <div class="stats" id="stA"></div>
+    <div class="verdict" id="vdA"></div>
+  </section>
+  <section class="card b" aria-labelledby="hb">
+    <h2 id="hb">Sink B</h2>
+    <div class="row"><label for="tcB">Processing time \(T_c\)</label><output id="tcBOut"></output></div>
+    <input id="tcB" type="range" min="5" max="400" value="120">
+    <div class="row"><label for="dlB">Delivery</label>
+      <select id="dlB"><option value="queued">Queued (default)</option><option value="lkv" selected>Last known value (queue_size = 1)</option></select></div>
+    <div class="row"><label for="rmB">Read</label>
+      <select id="rmB"><option value="view">Zero-copy view (load_data_view)</option><option value="copy">Copy (load_data)</option></select></div>
+    <div class="stats" id="stB"></div>
+    <div class="verdict" id="vdB"></div>
+  </section>
+</div>
+
+<div class="concepts">
+  <section class="card">
+    <h2>1 · Ring and seqlock</h2>
+    <p>The source takes the next slot round-robin. Acquiring it makes the slot's sequence counter <em>odd</em> (hatched: being written); committing makes it the next <em>even</em> value, and that value goes into the descriptor.</p>
+    <p>A reader checks the counter before and after reading. Different value: the slot was reused, and the message is dropped, never delivered half-written. Counted as <em>failed</em> if already gone when the descriptor arrives, <em>torn</em> if overwritten while being read.</p>
+  </section>
+  <section class="card">
+    <h2>2 · Latest known value</h2>
+    <p>The ring is lossy by design: the producer never waits. A frame lives until \(N\) newer frames have been started, roughly \(T_\text{life}\approx N\,T_\text{pub}\).</p>
+    <p>With <code>queue_size = 1</code> a sink keeps only the newest descriptor and always reads the freshest frame. With the default queue, a slow sink works through a backlog of descriptors whose slots are mostly gone, and ends up reading the oldest surviving slot, which is the next one to be overwritten.</p>
+  </section>
+  <section class="card">
+    <h2>3 · Rates</h2>
+    <p>A zero-copy reader is safe when it finishes before its slot comes round again: \(\delta + T_c &lt; N\,T_\text{pub}\), with \(\delta\) the descriptor latency.</p>
+    <p>With LKV it delivers \(f_\text{del}\approx\min\left(f_\text{pub},\,1/T_c\right)\), always the freshest frame. Queued, it keeps up only if \(T_c &lt; T_\text{pub}\). A copying reader holds the slot only for the copy, so it survives a slow \(T_c\), but queued it delivers stale frames, about \(N\,T_\text{pub}\) old.</p>
+  </section>
+</div>
+<p class="foot">Model of the behaviour documented in the <em>Local Transport and Shared Memory</em> guide and in <code>shared_ring.hpp</code> / <code>Agent::receive()</code>. For visibility the write time (35% of \(T_\text{pub}\), max 40 ms), the broker hops (\(\delta = 2\times 20\) ms) and the copy (6 ms) are exaggerated; times are simulated time, slowed down by the playback factor. ZeroMQ's <code>queue_size</code> (1000) still bounds the queued backlog.</p>
+</div>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const C = {orange:"#DA6A15", od:"#A84F0C", pink:"#E0245E", ink:"#1A1A1A", mute:"#5C5C5C", sink:["#2563A8","#0F7A63"]};
+const HOP = 20, COPY_T = 6, QMAX = 1000, WIN = 3000;
+const RC = {x:550, y:385, r0:92, r1:150};
+const SINKBOX = [{x:880,y:40},{x:880,y:330}];
+if (new URLSearchParams(location.search).has("embed")) document.body.classList.add("embed");
+
+const presets = [
+  {fpub:20, N:8,  s:[{tc:20,dl:"queued",rm:"view"},{tc:120,dl:"lkv",rm:"view"}],
+   msg:"A is faster than the source and gets every frame. B is 6x slower: with LKV it skips to the freshest frame and never tears."},
+  {fpub:20, N:8,  s:[{tc:20,dl:"queued",rm:"view"},{tc:120,dl:"queued",rm:"view"}],
+   msg:"Same B, default queue. Its backlog points at overwritten slots: watch the pink chips, the failed and torn counters, and the delivered rate going to zero."},
+  {fpub:20, N:2,  s:[{tc:20,dl:"queued",rm:"view"},{tc:120,dl:"lkv",rm:"view"}],
+   msg:"Two slots only: a frame lives about 100 ms, B needs 140 ms including the descriptor latency. Even with LKV, every read of B is torn. Raise shm_slots."},
+  {fpub:20, N:8,  s:[{tc:20,dl:"queued",rm:"view"},{tc:120,dl:"queued",rm:"copy"}],
+   msg:"B copies the slot (6 ms) and processes its private copy. Nothing tears, but with the default queue it processes frames that are N periods old."}
+];
+
+let P, S, running = true, lastReal = null, speed = 0.1, logLines = [];
+
+function initState(){
+  S = {t:0, frame:0, next:0, ev:[], tokens:[], writing:null,
+       ring: Array.from({length:P.N}, () => ({seq:0, frame:null, pubT:null})),
+       sinks:[0,1].map(() => ({queue:[], latest:null, busy:null, log:[], tot:{ok:0,fail:0,torn:0,skip:0}, lastOk:null}))};
+  schedule(0, {type:"acquire"});
+  buildRing(); logLines = []; log("Reset: ring of "+P.N+" slots created by the source.");
+}
+function schedule(t, e){ e.t = t; let i = S.ev.length; S.ev.push(e);
+  while (i > 0 && S.ev[i-1].t > t){ S.ev[i] = S.ev[i-1]; i--; } S.ev[i] = e; }
+const Tp = () => 1000 / P.fpub;
+const Tw = () => Math.min(0.35*Tp(), 40);
+
+function handle(e){
+  const t = S.t;
+  if (e.type === "acquire"){
+    const slot = S.next; S.next = (S.next + 1) % P.N;
+    const r = S.ring[slot]; r.seq += 1;
+    S.writing = {slot, frame: ++S.frame, start:t, end:t+Tw()};
+    schedule(t + Tw(), {type:"commit", slot});
+    schedule(t + Tp(), {type:"acquire"});
+  } else if (e.type === "commit"){
+    const r = S.ring[e.slot]; r.seq += 1; r.frame = S.writing.frame; r.pubT = t;
+    const d = {frame:r.frame, slot:e.slot, seq:r.seq, pubT:t};
+    S.writing = null;
+    S.tokens.push({d, path:0, t0:t, t1:t+HOP});
+    schedule(t + HOP, {type:"broker", d});
+  } else if (e.type === "broker"){
+    for (let i=0;i<2;i++){ S.tokens.push({d:e.d, path:i+1, t0:t, t1:t+HOP}); schedule(t+HOP, {type:"arrive", i, d:e.d}); }
+  } else if (e.type === "arrive"){
+    const k = S.sinks[e.i], cfg = P.s[e.i];
+    if (cfg.dl === "lkv"){ if (k.latest){ k.tot.skip++; k.log.push({t,k:"skip"}); } k.latest = e.d; }
+    else { k.queue.push(e.d); if (k.queue.length > QMAX) k.queue.shift(); }
+    tryStart(e.i);
+  } else if (e.type === "readEnd"){
+    const k = S.sinks[e.i], b = k.busy, cfg = P.s[e.i];
+    if (S.ring[b.d.slot].seq !== b.d.seq){
+      k.tot.torn++; k.log.push({t,k:"torn"}); k.busy = null;
+      log(name(e.i)+": frame #"+b.d.frame+" TORN, slot "+b.d.slot+" was overwritten while being read. Dropped.");
+      tryStart(e.i);
+    } else if (b.rm === "copy"){
+      b.phase = "proc"; b.procEnd = t + cfg.tc; b.p0 = t;
+      schedule(b.procEnd, {type:"done", i:e.i});
+    } else done(e.i);
+  } else if (e.type === "done"){ done(e.i); }
+}
+function done(i){
+  const k = S.sinks[i], b = k.busy, t = S.t;
+  k.tot.ok++; k.log.push({t, k:"ok", lat:t-b.d.pubT}); k.lastOk = b.d.frame; k.busy = null;
+  tryStart(i);
+}
+function tryStart(i){
+  const k = S.sinks[i], cfg = P.s[i], t = S.t;
+  while (!k.busy){
+    let d = null;
+    if (cfg.dl === "lkv"){ d = k.latest; k.latest = null; } else d = k.queue.shift();
+    if (!d) return;
+    if (S.ring[d.slot].seq !== d.seq){
+      k.tot.fail++; k.log.push({t,k:"fail"});
+      if (k.tot.fail % 10 === 1) log(name(i)+": descriptor of #"+d.frame+" points to slot "+d.slot+", already reused (seq "+d.seq+" ≠ "+S.ring[d.slot].seq+"). Failed, skipped.");
+      continue;
+    }
+    const dur = cfg.rm === "view" ? cfg.tc : COPY_T;
+    k.busy = {d, start:t, end:t+dur, rm:cfg.rm, phase:"read"};
+    schedule(t + dur, {type:"readEnd", i});
+  }
+}
+const name = i => i ? "Sink B" : "Sink A";
+function log(s){ logLines.push("t="+(S.t/1000).toFixed(2)+"s  "+s); if (logLines.length>4) logLines.shift(); $("log").textContent = logLines.join("\n"); }
+
+function advance(to){
+  while (S.ev.length && S.ev[0].t <= to){ const e = S.ev.shift(); S.t = e.t; handle(e); }
+  S.t = to;
+  S.tokens = S.tokens.filter(k => k.t1 > S.t);
+  for (const k of S.sinks) while (k.log.length && k.log[0].t < S.t - WIN) k.log.shift();
+}
+
+/* ---------- drawing ---------- */
+function el(tag, attrs, parent, text){ const n = document.createElementNS(NS, tag);
+  for (const a in attrs) n.setAttribute(a, attrs[a]); if (text != null) n.textContent = text; if (parent) parent.appendChild(n); return n; }
+function polar(r, a){ return [RC.x + r*Math.cos(a), RC.y + r*Math.sin(a)]; }
+function slotAng(i){ const w = 2*Math.PI/P.N, g = Math.min(0.05, w*0.08); return [-Math.PI/2 + i*w + g, -Math.PI/2 + (i+1)*w - g]; }
+function arcPath(a0, a1){
+  const [x0,y0]=polar(RC.r1,a0),[x1,y1]=polar(RC.r1,a1),[x2,y2]=polar(RC.r0,a1),[x3,y3]=polar(RC.r0,a0), L = (a1-a0)>Math.PI?1:0;
+  return `M${x0},${y0}A${RC.r1},${RC.r1} 0 ${L} 1 ${x1},${y1}L${x2},${y2}A${RC.r0},${RC.r0} 0 ${L} 0 ${x3},${y3}Z`;
+}
+let slotEls = [];
+function buildRing(){
+  const g = $("ring"); g.innerHTML = ""; slotEls = [];
+  const fs = P.N > 10 ? 11 : 14;
+  for (let i=0;i<P.N;i++){
+    const [a0,a1] = slotAng(i), am = (a0+a1)/2;
+    const p = el("path", {d:arcPath(a0,a1), stroke:"#fff", "stroke-width":2}, g);
+    const [tx,ty] = polar((RC.r0+RC.r1)/2, am);
+    const tf = el("text", {x:tx, y:ty-2, "text-anchor":"middle", "font-family":"Fira Code", "font-size":fs, "font-weight":500}, g);
+    const ts = el("text", {x:tx, y:ty+fs-1, "text-anchor":"middle", "font-family":"Fira Code", "font-size":fs-3}, g);
+    const [ix,iy] = polar(RC.r0-12, am);
+    el("text", {x:ix, y:iy+4, "text-anchor":"middle", "font-family":"Fira Code", "font-size":10, fill:C.mute}, g, i);
+    slotEls.push({p, tf, ts});
+  }
+  el("text", {x:RC.x, y:RC.y-4, "text-anchor":"middle", "font-family":"Rubik", "font-size":14, fill:C.mute}, g, "ring of");
+  el("text", {x:RC.x, y:RC.y+14, "text-anchor":"middle", "font-family":"Rubik", "font-size":14, fill:C.mute}, g, P.N+" slots");
+}
+function drawRing(){
+  const newest = S.frame;
+  S.ring.forEach((r, i) => {
+    const e = slotEls[i]; const writing = r.seq % 2 === 1;
+    let fill = "#ECE9E3", txt = C.mute;
+    if (writing) fill = "url(#hatch)";
+    else if (r.frame != null){ const age = newest - r.frame; const a = Math.max(0.18, 1 - age/P.N*0.85);
+      fill = `rgba(218,106,21,${a.toFixed(2)})`; txt = a > 0.55 ? "#fff" : C.ink; }
+    e.p.setAttribute("fill", fill);
+    e.tf.setAttribute("fill", writing ? C.ink : txt); e.ts.setAttribute("fill", writing ? C.ink : txt);
+    e.tf.textContent = writing ? "write" : (r.frame != null ? "#"+r.frame : "empty");
+    e.ts.textContent = "seq "+r.seq;
+  });
+  // write line
+  if (S.writing){ const [a0,a1] = slotAng(S.writing.slot); const [x,y] = polar(RC.r1+6,(a0+a1)/2);
+    $("writeLine").setAttribute("d", `M200,300 Q${(200+x)/2},${Math.min(300,y)+40} ${x},${y}`);
+    $("srcState").textContent = "writing #"+S.writing.frame+" → slot "+S.writing.slot;
+  } else { $("writeLine").setAttribute("d",""); $("srcState").textContent = "idle, next slot "+S.next; }
+  $("srcRate").textContent = P.fpub+" Hz · frame #"+S.frame;
+  $("ringGeom").textContent = "shm_slots = "+P.N+" · frame lifetime ≈ "+Math.round(P.N*Tp())+" ms";
+}
+function drawSink(i){
+  const g = $(i ? "sinkB" : "sinkA"), b0 = SINKBOX[i], k = S.sinks[i], cfg = P.s[i], col = C.sink[i];
+  g.innerHTML = "";
+  const X = b0.x, Y = b0.y;
+  el("rect", {x:X, y:Y, width:200, height:230, rx:12, fill:"#fff", stroke:col, "stroke-width":2}, g);
+  el("text", {x:X+14, y:Y+26, "font-family":"Rubik", "font-size":17, fill:col}, g, name(i));
+  el("text", {x:X+14, y:Y+44, "font-family":"Fira Code", "font-size":11, fill:C.mute}, g,
+     (cfg.rm==="view"?"view":"copy")+" · "+(cfg.dl==="lkv"?"queue_size = 1":"queued")+" · Tc "+cfg.tc+" ms");
+  el("text", {x:X+14, y:Y+66, "font-family":"Open Sans", "font-size":11, fill:C.mute}, g, cfg.dl==="lkv" ? "latest known descriptor" : "descriptor queue (oldest first)");
+  const items = cfg.dl === "lkv" ? (k.latest ? [k.latest] : []) : k.queue.slice(0, 10);
+  if (cfg.dl === "lkv"){
+    const d = k.latest, stale = d && S.ring[d.slot].seq !== d.seq;
+    el("rect", {x:X+14, y:Y+74, width:80, height:24, rx:5, fill:d?"#fff":"#F3F1EC", stroke: stale?C.pink:(d?col:"#D9D6D0"), "stroke-width": stale?2:1.2}, g);
+    el("text", {x:X+54, y:Y+91, "text-anchor":"middle", "font-family":"Fira Code", "font-size":12, fill:stale?C.pink:C.ink}, g, d ? "#"+d.frame : "—");
+    el("text", {x:X+104, y:Y+91, "font-family":"Open Sans", "font-size":11, fill:C.mute}, g, "skipped "+k.tot.skip);
+  } else {
+    items.forEach((d, j) => { const cx = X+14+(j%5)*36, cy = Y+72+Math.floor(j/5)*26, stale = S.ring[d.slot].seq !== d.seq;
+      el("rect", {x:cx, y:cy, width:32, height:22, rx:4, fill: stale?"#FDE7EE":"#fff", stroke: stale?C.pink:col, "stroke-width":1.3}, g);
+      el("text", {x:cx+16, y:cy+15, "text-anchor":"middle", "font-family":"Fira Code", "font-size":10, fill: stale?"#7A0F33":C.ink}, g, d.frame); });
+    if (!items.length) el("text", {x:X+14, y:Y+90, "font-family":"Fira Code", "font-size":11, fill:C.mute}, g, "empty");
+    if (k.queue.length > 10) el("text", {x:X+186, y:Y+136, "text-anchor":"end", "font-family":"Fira Code", "font-size":11, fill:C.mute}, g, "+"+(k.queue.length-10)+" more");
+  }
+  // busy
+  const by = Y+142;
+  el("text", {x:X+14, y:by, "font-family":"Open Sans", "font-size":11, fill:C.mute}, g, "now");
+  el("rect", {x:X+14, y:by+6, width:172, height:14, rx:7, fill:"#F0EEE9"}, g);
+  if (k.busy){
+    const b = k.busy, reading = b.phase === "read", t0 = reading ? b.start : b.p0, t1 = reading ? b.end : b.procEnd;
+    const f = Math.min(1, (S.t - t0)/(t1 - t0)), bad = reading && S.ring[b.d.slot].seq !== b.d.seq;
+    el("rect", {x:X+14, y:by+6, width:172*f, height:14, rx:7, fill: bad?C.pink:col}, g);
+    el("text", {x:X+14, y:by+38, "font-family":"Fira Code", "font-size":11, fill: bad?C.pink:C.ink}, g,
+      (reading ? (b.rm==="view"?"reading in place ":"copying ") : "processing copy of ")+"#"+b.d.frame + (bad?" · OVERWRITTEN":""));
+  } else el("text", {x:X+14, y:by+38, "font-family":"Fira Code", "font-size":11, fill:C.mute}, g, "waiting for a descriptor");
+  el("text", {x:X+14, y:Y+214, "font-family":"Fira Code", "font-size":11, fill:C.ink}, g,
+     "ok "+k.tot.ok+"  failed "+k.tot.fail+"  torn "+k.tot.torn);
+}
+function drawReadLines(){
+  const g = $("readLines"); g.innerHTML = ""; const m = $("ringMarks"); m.innerHTML = "";
+  S.sinks.forEach((k, i) => {
+    if (!k.busy || k.busy.phase !== "read") return;
+    const b = k.busy, [a0,a1] = slotAng(b.d.slot), am = (a0+a1)/2;
+    const off = i ? 0.12 : -0.12, [x,y] = polar(RC.r1+4, am + off*(2*Math.PI/P.N)/1.2);
+    const bad = S.ring[b.d.slot].seq !== b.d.seq, col = bad ? C.pink : C.sink[i];
+    const sx = SINKBOX[i].x, sy = SINKBOX[i].y + 150;
+    el("path", {d:`M${sx},${sy} Q${(sx+x)/2+40},${(sy+y)/2} ${x},${y}`, fill:"none", stroke:col, "stroke-width":2.5, "stroke-dasharray":"5 4"}, g);
+    el("circle", {cx:x, cy:y, r:7, fill:col, stroke:"#fff", "stroke-width":2}, m);
+    el("text", {x:x, y:y+4, "text-anchor":"middle", "font-family":"Rubik", "font-size":9, fill:"#fff"}, m, i?"B":"A");
+  });
+}
+const paths = [[[200,255],[320,70],[470,70]], [[630,62],[760,62],[878,120]], [[630,82],[840,110],[878,410]]];
+function qb(p, t){ const u=1-t; return [u*u*p[0][0]+2*u*t*p[1][0]+t*t*p[2][0], u*u*p[0][1]+2*u*t*p[1][1]+t*t*p[2][1]]; }
+function drawTokens(){
+  const g = $("tokens"); g.innerHTML = "";
+  for (const k of S.tokens){ const f = (S.t - k.t0)/(k.t1 - k.t0); if (f < 0) continue;
+    const [x,y] = qb(paths[k.path], f);
+    el("rect", {x:x-30, y:y-10, width:60, height:20, rx:10, fill:"#fff", stroke:C.orange, "stroke-width":1.5}, g);
+    el("text", {x, y:y+4, "text-anchor":"middle", "font-family":"Fira Code", "font-size":10, fill:C.ink}, g, "#"+k.d.frame+" s"+k.d.slot+" q"+k.d.seq); }
+}
+
+/* ---------- stats & verdicts ---------- */
+function stats(i){
+  const k = S.sinks[i], w = Math.min(WIN, S.t)/1000 || 1, c = {ok:0,fail:0,torn:0,skip:0}; let lat = 0;
+  for (const e of k.log){ c[e.k]++; if (e.k==="ok") lat += e.lat; }
+  return {ok:c.ok/w, fail:c.fail/w, torn:c.torn/w, skip:c.skip/w, lat: c.ok ? lat/c.ok : null};
+}
+function verdict(i){
+  const cfg = P.s[i], tp = Tp(), tc = cfg.tc, life = P.N*tp - Tw(), d = 2*HOP;
+  const fdel = Math.min(P.fpub, 1000/tc);
+  if (cfg.rm === "view"){
+    if (cfg.dl === "lkv"){
+      if (d + tc >= life) return ["bad", `Ring too short: the frame is overwritten before the read ends (${Math.round(d+tc)} ms needed, frame lives ≈ ${Math.round(life)} ms). Nearly every read is torn. Raise shm_slots.`];
+      if (tc <= tp) return ["good", "Keeps up with every frame, reading in place."];
+      return ["good", `Skips to the freshest frame: about ${fdel.toFixed(1)} Hz delivered, never stale.`];
+    }
+    if (tc < tp) return ["good", "Faster than the source: the queue stays empty and every frame is read in place."];
+    return ["bad", "Falls behind. The queued descriptors point at slots that are already reused (failed), and the oldest surviving slot is the next to be overwritten (torn). Almost nothing is delivered: use queue_size = 1 or copy."];
+  }
+  if (cfg.dl === "lkv") return ["warn", `Copies each frame (one copy per frame) and processes it privately: ≈ ${Math.min(P.fpub, 1000/Math.max(tp, tc+COPY_T)).toFixed(1)} Hz, fresh frames.`];
+  if (tc + COPY_T < tp) return ["warn", "Keeps up, paying one copy per frame."];
+  return ["warn", `Never tears, but works on stale frames: the backlog keeps it about ${P.N} frames (≈ ${Math.round(P.N*tp)} ms) behind the source.`];
+}
+let lastStat = 0;
+function updatePanels(){
+  if (!S) return;
+  for (let i=0;i<2;i++){
+    const s = stats(i), cfg = P.s[i], L = i ? "B" : "A";
+    $("st"+L).innerHTML =
+      `<span>delivered</span><b>${s.ok.toFixed(1)} Hz</b><span>failed (gone)</span><b>${s.fail.toFixed(1)} Hz</b>`+
+      `<span>torn (overwritten)</span><b>${s.torn.toFixed(1)} Hz</b><span>${cfg.dl==="lkv"?"skipped by LKV":"queue length"}</span><b>${cfg.dl==="lkv"?s.skip.toFixed(1)+" Hz":S.sinks[i].queue.length}</b>`+
+      `<span>frame age at delivery</span><b>${s.lat==null?"—":Math.round(s.lat)+" ms"}</b><span>last delivered</span><b>${S.sinks[i].lastOk==null?"—":"#"+S.sinks[i].lastOk}</b>`;
+    const [cls, txt] = verdict(i); const v = $("vd"+L); v.className = "verdict "+cls; v.textContent = txt;
+  }
+}
+function updateTheory(){
+  const tp = Tp(), life = P.N*tp;
+  const tex = `T_\\text{pub} = ${tp.toFixed(1)}\\,\\text{ms},\\quad T_\\text{life} \\approx N\\,T_\\text{pub} = ${life.toFixed(0)}\\,\\text{ms}`;
+  const el2 = $("thP");
+  if (window.katex) katex.render(tex, el2, {throwOnError:false}); else el2.textContent = tex;
+}
+
+/* ---------- controls ---------- */
+function readControls(){
+  P.fpub = +$("fpub").value;
+  P.s[0] = {tc:+$("tcA").value, dl:$("dlA").value, rm:$("rmA").value};
+  P.s[1] = {tc:+$("tcB").value, dl:$("dlB").value, rm:$("rmB").value};
+  $("fpubOut").textContent = P.fpub+" Hz"; $("nOut").textContent = $("nslots").value;
+  $("tcAOut").textContent = P.s[0].tc+" ms"; $("tcBOut").textContent = P.s[1].tc+" ms";
+  updateTheory(); updatePanels();
+}
+function applyPreset(n){
+  const p = presets[n];
+  $("fpub").value = p.fpub; $("nslots").value = p.N;
+  ["A","B"].forEach((L,i) => { $("tc"+L).value = p.s[i].tc; $("dl"+L).value = p.s[i].dl; $("rm"+L).value = p.s[i].rm; });
+  document.querySelectorAll("[data-preset]").forEach(b => b.setAttribute("aria-pressed", b.dataset.preset == n));
+  P = {N:p.N, s:[{},{}]}; readControls(); initState(); log(p.msg);
+}
+document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => applyPreset(+b.dataset.preset)));
+["fpub","tcA","tcB","dlA","dlB","rmA","rmB"].forEach(id => $(id).addEventListener("input", () => {
+  const before = [P.s[0].dl, P.s[1].dl]; readControls();
+  [0,1].forEach(i => { if (before[i] !== P.s[i].dl){ const k = S.sinks[i];
+    if (P.s[i].dl === "lkv"){ k.latest = k.queue.length ? k.queue[k.queue.length-1] : null; k.queue = []; } else { k.latest = null; } } });
+  document.querySelectorAll("[data-preset]").forEach(b => b.setAttribute("aria-pressed","false"));
+}));
+$("nslots").addEventListener("input", () => { P.N = +$("nslots").value; readControls(); initState();
+  log("shm_slots changed: the source replaces its ring (as enable_shared_output() does)."); });
+function setSpeed(){ const v = +$("speed").value; speed = 0.02*Math.pow(50, v/100); $("speedOut").textContent = speed.toFixed(speed<0.1?3:2)+"×"; }
+$("speed").addEventListener("input", setSpeed);
+$("play").addEventListener("click", () => { running = !running; $("play").textContent = running ? "Pause" : "Play"; lastReal = null; });
+$("step").addEventListener("click", () => { running = false; $("play").textContent = "Play"; stepTarget = S.t + Tp(); });
+$("reset").addEventListener("click", () => initState());
+
+let stepTarget = null;
+function frame(now){
+  if (lastReal == null) lastReal = now;
+  const dt = Math.min(100, now - lastReal); lastReal = now;
+  if (running) advance(S.t + dt*speed);
+  else if (stepTarget != null){ const nt = Math.min(stepTarget, S.t + dt*0.25); advance(nt); if (nt >= stepTarget) stepTarget = null; }
+  drawRing(); drawSink(0); drawSink(1); drawReadLines(); drawTokens();
+  if (now - lastStat > 250){ updatePanels(); lastStat = now; }
+  requestAnimationFrame(frame);
+}
+
+P = {N:8, fpub:20, s:[{},{}]};
+setSpeed(); applyPreset(0);
+window.addEventListener("load", () => { updateTheory();
+  if (window.renderMathInElement) renderMathInElement(document.body, {delimiters:[{left:"\\(",right:"\\)",display:false}], throwOnError:false}); });
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

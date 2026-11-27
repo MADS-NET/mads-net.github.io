@@ -8,6 +8,8 @@ date: 10/30/2026
 date-modified: today
 format: html
 draft: false
+resources:
+  iframes/mads_shm_dataplane.html
 categories: [v3, ipc, shared memory, performance, plugin, advanced]
 abstract: |
   MADS **Version 3.0.0** speeds up the communication between a broker and the agents running on the same computer: agents now talk to the broker through local `ipc` sockets, and agents that publish large binary payloads (camera frames, point clouds, big arrays) can hand them over through shared memory instead of pushing the bytes through the broker. This guide explains when to use these features, how to configure and monitor them, and how to write plugins that read and write data without copying it.
@@ -202,6 +204,11 @@ Invalid geometry (for example a non-integer `shm_slots`) makes the agent stop at
 * **Agent info.** A plugin loader prints a `Shared output:` line at startup, with one of three values: `zero-copy (plugin writes into the ring)`, `copied into the ring` (the plugin does not support shared output, so the loader copies its blob into a slot) or `off`.
 * **Torn and failed reads.** Consumers count the messages they had to drop: `shm_torn()` (slot overwritten while reading) and `shm_failed()` (reference that could not be resolved: wrong host, producer gone, wrong user, already overwritten). They are `Agent` methods (see Part 4); the plugin loaders log them, rate-limited, as warnings.
 * **`mads doctor`, check 9 (POSIX only).** Lists the registry in `<runtime dir>/shm`, where every producer registers its segments with its process id, and counts the *orphans*: segments whose producer is no longer running (typically after a crash), which hold memory until reboot. Orphans are reported as `[WARN]`, and `mads doctor --fix` removes them. Windows frees a segment with its last handle and keeps no registry.
+
+
+## Interactive demo
+
+<iframe src="iframes/mads_shm_dataplane.html?embed" width="100%" height="1250" style="border:0"></iframe>
 
 
 # Part 3: programming plugins for zero copy
