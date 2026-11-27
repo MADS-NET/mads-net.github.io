@@ -1,0 +1,211 @@
+---
+title: "MADS v3.0"
+author:
+  - name: "Paolo Bosetti"
+    affiliations:
+      - name: "University of Trento"
+date: 11/26/2026
+date-modified: today
+format: html
+draft: false
+categories: [v3, changes, ipc, shared memory, mads-ini, dashboard, plugin, mongodb]
+abstract: |
+  MADS v3.0 brings a faster local transport for agents running next to the broker, a graphical editor for `mads.ini` that can also edit the settings of a running broker, a live data dashboard, a full-screen broker console and a number of smaller improvements. It is a major release: v3 components do not talk to v2 components, so read the second part of this guide before upgrading.
+---
+
+::: {.callout-important}
+This guide describes **MADS v3.x**. A v3 broker refuses v2 agents and vice versa: upgrade the broker and **all** the agents of a network together.
+:::
+
+# New features
+
+## Faster communication on the same computer
+
+Until v2, every agent talked to the broker over TCP, even when both ran on the same computer. In v3, when an agent finds the broker **on its own host**, it connects through **ipc sockets** (Unix domain sockets, also available on Windows 10 and later), which skip the whole network stack. Agents on other hosts keep using TCP, and the broker serves both at the same time.
+
+You do not need to change anything: the new `transport = "auto"` default picks ipc when it can, and falls back to TCP otherwise. The startup banner of each agent tells you which transport it is using.
+
+For agents that exchange large binary payloads (images, point clouds, long data buffers), v3 goes one step further with **shared memory**: with `shm = true` in an agent's section, the payload is written once into a shared-memory ring and only a small reference travels through the broker. Consumers read the bytes in place, with no copies.
+
+```toml
+[camera]
+shm = true          # publish blobs through shared memory
+shm_slots = 8       # ring size (default 8)
+```
+
+Shared memory only works when all the consumers run on the producer's computer, as the same user and in the same container. See the [Local Transport and Shared Memory](ipc_shm.qmd) guide for the details and the benchmarks.
+
+`mads doctor` has two new checks: one for the local transport (ipc support, runtime folder, which transport an agent would select), and one that lists the shared-memory segments and cleans up those left behind by crashed agents (`mads doctor --fix`).
+
+## A graphical editor for `mads.ini`
+
+`mads ini` now opens **`mads-ini`**, a node editor for the settings file. Each agent is a node, and each topic that one agent publishes and another subscribes to is a link. You can add agents from a palette, connect them by dragging, edit their settings with typed widgets, and spot misspelled or dangling topics in the *Problems* list. The file stays a plain `mads.ini`: comments are preserved, and you can keep editing it by hand.
+
+![The `mads.ini` editor: palette on the left, agents and topics in the middle, inspector on the right.](images/mads_ini_overview.png)
+
+The same tool works without a GUI, which is handy in scripts and over SSH:
+
+```sh
+mads ini --check mads.ini                 # lint: exit 0 clean, 1 warnings, 2 errors
+mads ini --get broker.settings_address    # print a value
+mads ini --set agents.timecode_fps=50     # change a value, keeping comments
+```
+
+The editor can also **edit the settings of a running broker from another computer**. This is off by default; once enabled on the broker (`[broker] remote_edit = true`), it is protected by CURVE keys and, optionally, by a password, and the broker reloads the file as soon as you save it. The [mads.ini editor](mads_ini.qmd) guide covers the editor and remote editing in depth.
+
+## Live data dashboard
+
+The new **`mads dashboard`** command (`mads-dashboard` on Windows) is a desktop app that connects to a broker, receives the messages published by the agents, and plots them live. You build the layout by right-clicking a field in the *Sources* tree and choosing a view: time series, readouts, XY and 3D trajectories, histograms, spectra, box plots and heat maps.
+
+![The dashboard plotting live data. Note the `connected ipc://…` label in the top bar: the dashboard runs on the broker's computer, so it uses the local transport.](images/v3_dashboard.png)
+
+Some things worth knowing:
+
+* connect with `mads dashboard -s tcp://<broker>:9092`, or by room discovery with `mads dashboard -r`; the topics you pass on the command line are subscription filters (MQTT wildcards allowed);
+* the **Timeline** at the bottom pauses the display (or press Space) and lets you scroll back through the buffered data; all the views follow it;
+* small **Lua scripts** (the *Scripts* tab) compute derived data, such as filters, spectrograms or Euler angles, that you can plot like any other field; a few examples are installed;
+* **File → Export HDF5** saves the whole session, or just the current time window;
+* the layout is saved on exit and restored at the next start; **File → Save layout…** keeps named layouts for different setups.
+
+The dashboard is part of the GUI apps, so it comes with the standard installers.
+
+## A full-screen broker console
+
+When started in a terminal, `mads broker` now shows a single, always up-to-date screen instead of a scrolling log: version, room and status at the top, then the endpoints (TCP and ipc), the address agents should connect to, the traffic counters, and the most recent log messages.
+
+![The broker console. The keys at the bottom pause and resume the network, toggle the traffic counters (I), cycle the settings address (N), reload the settings (X) and quit (Q).](images/v3_broker.png)
+
+The broker also reloads `mads.ini` reliably when it is changed on disk. In v2, saving the file with some editors made the broker stop noticing further changes.
+
+## MongoDB logging is now a plugin
+
+The MongoDB logger has moved out of MADS and into the **`mongodb.plugin`** package, together with the replay plugin. Install both with:
+
+```sh
+mads package -i mongodb.plugin
+```
+
+The plugin writes exactly the same documents as the old `mads logger` (one collection per topic, same indexes) and reads the same `[logger]` section, so existing databases and analysis scripts keep working. It still publishes its paused/running status on the `logger_status` topic, now at a configurable rate (`status_period_ms`, default 1000). See the [MongoDB](mongodb.qmd) and [MongoDB Replay](replay.qmd) guides.
+
+Moving the logger out also makes MADS smaller and quicker to build: the MongoDB drivers are no longer bundled.
+
+## Packages: choose a release, see the history
+
+`mads package` can now install a **specific release** of a package, which is useful to stay on a known-good version or to go back after a problematic update:
+
+```sh
+mads package -i mongodb.plugin             # the latest release, as before
+mads package -i mongodb.plugin@v3.0.0      # exactly this release
+```
+
+and `mads package --list --verbose` shows the release history of each package, newest first:
+
+```
+mongodb.plugin    https://github.com/MADS-NET/mongodb_plugin
+  type: plugin
+  latest release: v3.0.0
+  releases: v3.0.0
+  mongodb-3.0.0-darwin-universal.zip (4071 KiB)
+```
+
+See the [MADS packages](package.qmd) guide.
+
+## Smaller improvements
+
+* **Beta releases.** `mads beta` lists the beta releases of the next version (tags like `v3.1.0-beta1`), with download links for your platform. `mads update` still shows only the stable release.
+* **`mads play`** can loop a recording forever with `-l/--loop`, shifting the timestamps forward on each pass so they keep increasing; `--rate` now follows the requested rate accurately, and Ctrl-C stops it cleanly with its summary.
+* **`mads top` and `mads echo`** work without a `[top]`/`[echo]` section: they then subscribe to every topic. This is convenient with `-r` (room discovery) on a network you don't know yet.
+* **`mads --keypair`** writes the secret key readable only by its owner.
+* **`mads plugin --zero-copy`** generates a plugin skeleton that reads and writes shared-memory blobs directly (see [Plugins](plugins.qmd)).
+* The **Android** package is now a plain SDK archive (`lib/`, `include/`), ready to drop into an Android project.
+
+
+# Updating from MADS v2
+
+Most users only need the first three steps. The rest applies if you use the MongoDB logger, write your own agents or plugins, or build MADS from source.
+
+## 1. Upgrade everything at once
+
+v3 and v2 components **cannot be mixed**: when an agent asks the broker for its settings, both check their `MAJOR.MINOR` version, and a mismatch stops the agent. Install v3 on **every** computer of your MADS network (from the [release page](https://git.new/mads) or with your package manager), then restart the broker and the agents.
+
+`mads -v` and `mads doctor` tell you which version is running on each machine.
+
+## 2. Rebuild your plugins
+
+The plugin protocol moves from version 8 to **9**. A v3 loader refuses plugins built for an older protocol, with a message asking you to rebuild them. Plugins built for a *newer* protocol are refused too, instead of crashing.
+
+* **Plugins installed with `mads package`:** reinstall them. Releases built for v3 are picked automatically.
+* **Your own plugins:** update the build files and rebuild. No change to the source code is needed:
+
+```sh
+cd my_plugin
+mads plugin --update .
+rm -rf build/plugin-*          # force CMake to fetch the new plugin base class
+cmake -Bbuild && cmake --build build
+```
+
+`mads inspect_plugin my.plugin` tells you whether a plugin file matches the protocol of the installed MADS.
+
+## 3. Check the new defaults
+
+A few behaviors have changed. They need no action, but it's better to know about them:
+
+* **Local agents use ipc.** Agents running on the broker's computer now connect over ipc sockets instead of TCP. If you need TCP everywhere (for example, to capture the traffic with Wireshark, or because an external tool talks to the broker's TCP ports), set it in `mads.ini`:
+
+  ```toml
+  [agents]
+  transport = "tcp"      # also per agent, or with --transport tcp
+  ```
+
+  Note that `ip_whitelist` does not apply to ipc peers: they are already restricted to your user account by the permissions of the runtime folder. CURVE encryption, if enabled, still applies.
+* **`mads ini` opens the editor.** A bare `mads ini` used to print the settings template; now it opens the graphical editor on `./mads.ini`, or on `<prefix>/etc/mads.ini`, or on a new document. Use `mads ini --print` for the old behavior, for example in scripts that do `mads ini > mads.ini`. Installations without the GUI still print the template.
+* **mads-chat settings have moved** to a per-user folder: `~/Library/Application Support/MADS` on macOS, `~/.config/mads` on Linux, `%APPDATA%\MADS` on Windows. An existing `mads_chat_settings.json` in the current folder is copied there at the first start, and can then be deleted.
+
+## 4. If you use the MongoDB logger
+
+The `mads logger` agent has been replaced by `mongodb.plugin` (see [above](#mongodb-logging-is-now-a-plugin)). To migrate:
+
+1. install the plugin: `mads package -i mongodb.plugin`;
+2. start the logger with `mads filter mongodb.plugin -n logger -b`. Your `[logger]` section is used as it is.
+
+`mads logger` still works as a shortcut for the command above, and prints a deprecation warning. Its command-line options have changed:
+
+| v2                         | v3                                  |
+|----------------------------|-------------------------------------|
+| `mads logger -m URI`       | `mads logger -o mongo_uri=URI`      |
+| `mads logger -p`           | `mads logger -o initially_paused=true` |
+| `--echo`, `--file`, `--array`, `--no-mongo`, `--cross` | removed |
+
+If your `director.toml` or launch scripts start `mads logger` with any of these options, update them. The replay plugin (`mads source replay.plugin`) is no longer bundled with MADS either: it comes with the same package.
+
+## 5. If you write C++ agents
+
+Agents that link to the MADS library (`MadsCore`) must be **recompiled** against v3.
+
+The installed headers have moved into a `mads/` folder, so that they don't clash with other libraries installed in the same prefix. Update your includes:
+
+```cpp
+// v2
+#include <agent.hpp>
+// v3
+#include <mads/agent.hpp>
+```
+
+The same applies to `agent_app.hpp`, `mads.hpp` and the other MADS headers. The bundled third-party headers (nlohmann/json, toml++, cxxopts, rang, ZeroMQ) are now in `<prefix>/include/mads/vendor`. If you build with CMake and link `Mads::Mads`, both folders are added for you, so `#include <nlohmann/json.hpp>` keeps working unchanged:
+
+```cmake
+find_package(Mads REQUIRED)
+target_link_libraries(my_agent PRIVATE Mads::Mads)
+```
+
+A few internal headers are no longer installed, and the unused `dummy.hpp` and `metadata.hpp` are gone. If your code included one of them, please [open an issue](https://github.com/pbosetti/MADS/issues) describing your use case.
+
+The changes to the `Agent` class are additive: existing code compiles unchanged, and new methods expose the transport and the shared-memory features.
+
+## 6. If you build MADS from source
+
+* CMake **3.24** or newer is required.
+* The `MADS_ENABLE_MONGOCXX` option is gone, together with the bundled MongoDB drivers.
+* The dashboard is built with the other GUI apps when `MADS_ENABLE_GUI` is on. It is downloaded during configuration, so the first build takes a little longer.
+
+The full list of changes, including those for developers, is in the [changelog](https://github.com/pbosetti/MADS/blob/v3/CHANGES.md).
