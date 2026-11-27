@@ -35,6 +35,11 @@ shm_slots = 8       # ring size (default 8)
 
 Shared memory only works when all the consumers run on the producer's computer, as the same user and in the same container. See the [Local Transport and Shared Memory](ipc_shm.qmd) guide for the details and the benchmarks.
 
+:::callout-tip
+### Queue/rates simulator
+You can simulate the effect of **different shared memory settings** on the dedicated [simulator](https://mads-net.github.io/guides/ipc_shm.html#interactive-demo).
+:::
+
 `mads doctor` has two new checks: one for the local transport (ipc support, runtime folder, which transport an agent would select), and one that lists the shared-memory segments and cleans up those left behind by crashed agents (`mads doctor --fix`).
 
 ## A graphical editor for `mads.ini`

@@ -10,6 +10,7 @@
 #let mads-blue         = rgb("#1585DA")   // complement of orange (accent)
 #let mads-blue-dark    = rgb("#0C5E9E")
 #let mads-pink         = rgb("#FF3D7F")   // danger / pop accent
+#let mads-green        = rgb("#22AA66")   // danger / pop accent
 #let mads-ink          = rgb("#1A1A1A")
 #let mads-paper        = rgb("#F9F9F9")
 #let mads-cloud        = rgb("#FBEFE4")   // very light orange tint

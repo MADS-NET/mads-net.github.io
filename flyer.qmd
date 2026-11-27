@@ -92,13 +92,13 @@ format:
 ]
 
 // ---- Why MADS -------------------------------------------------------
-#band(fill: mads-cloud, top: 8mm, bottom: 8mm)[
+#band(fill: mads-cloud, top: 6mm, bottom: 6mm)[
   #kicker("Why MADS?")
   #v(4mm)
   #grid(
     columns: (1fr, 1fr, 1fr),
     rows: (auto, auto),
-    gutter: 6mm,
+    gutter: 2mm,
     feature("Tiny footprint",
       [\~20 MB installer with minimal dependencies — against \~750 MB for ROS 2.],
       accent: mads-orange),
@@ -109,8 +109,8 @@ format:
       [Windows, macOS, Linux — down to small boards like the Raspberry Pi.],
       accent: mads-pink),
     feature("Fast by design",
-      [\~150k messages/s (10 kB each) over the binary MsgPack protocol.],
-      accent: mads-blue),
+      [\~150k messages/s (10 kB each) over the binary MsgPack protocol over TCP. 10 microseconds latency on the same host, shared memory data plane],
+      accent: mads-green),
     feature("Truly extensible",
       [Native C++/Rust plugins, or full agents scripted in Python, R and Lua.],
       accent: mads-orange),
