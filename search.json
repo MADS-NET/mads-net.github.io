@@ -2058,6 +2058,13 @@
     "text": "Monitoring and cleanup\n\nAgent info. A plugin loader prints a Shared output: line at startup, with one of three values: zero-copy (plugin writes into the ring), copied into the ring (the plugin does not support shared output, so the loader copies its blob into a slot) or off.\nTorn and failed reads. Consumers count the messages they had to drop: shm_torn() (slot overwritten while reading) and shm_failed() (reference that could not be resolved: wrong host, producer gone, wrong user, already overwritten). They are Agent methods (see Part 4); the plugin loaders log them, rate-limited, as warnings.\nmads doctor, check 9 (POSIX only). Lists the registry in &lt;runtime dir&gt;/shm, where every producer registers its segments with its process id, and counts the orphans: segments whose producer is no longer running (typically after a crash), which hold memory until reboot. Orphans are reported as [WARN], and mads doctor --fix removes them. Windows frees a segment with its last handle and keeps no registry."
   },
   {
+    "objectID": "guides/ipc_shm.html#interactive-demo",
+    "href": "guides/ipc_shm.html#interactive-demo",
+    "title": "Local Transport and Shared Memory",
+    "section": "Interactive demo",
+    "text": "Interactive demo"
+  },
+  {
     "objectID": "guides/ipc_shm.html#the-plugin-protocol-p9",
     "href": "guides/ipc_shm.html#the-plugin-protocol-p9",
     "title": "Local Transport and Shared Memory",

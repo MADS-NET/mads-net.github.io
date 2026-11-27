@@ -385,6 +385,7 @@ cookieconsent.run({
   <li><a href="#sizing" id="toc-sizing" class="nav-link" data-scroll-target="#sizing">Sizing</a></li>
   </ul></li>
   <li><a href="#monitoring-and-cleanup" id="toc-monitoring-and-cleanup" class="nav-link" data-scroll-target="#monitoring-and-cleanup">Monitoring and cleanup</a></li>
+  <li><a href="#interactive-demo" id="toc-interactive-demo" class="nav-link" data-scroll-target="#interactive-demo">Interactive demo</a></li>
   </ul></li>
   <li><a href="#part-3-programming-plugins-for-zero-copy" id="toc-part-3-programming-plugins-for-zero-copy" class="nav-link" data-scroll-target="#part-3-programming-plugins-for-zero-copy">Part 3: programming plugins for zero copy</a>
   <ul class="collapse">
@@ -450,7 +451,7 @@ cookieconsent.run({
     <div>
     <div class="quarto-title-meta-heading">Modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date-modified">November 26, 2026</p>
+      <p class="date-modified">November 27, 2026</p>
     </div>
   </div>
     
@@ -768,6 +769,11 @@ Note
 <li><strong>Torn and failed reads.</strong> Consumers count the messages they had to drop: <code>shm_torn()</code> (slot overwritten while reading) and <code>shm_failed()</code> (reference that could not be resolved: wrong host, producer gone, wrong user, already overwritten). They are <code>Agent</code> methods (see Part 4); the plugin loaders log them, rate-limited, as warnings.</li>
 <li><strong><code>mads doctor</code>, check 9 (POSIX only).</strong> Lists the registry in <code>&lt;runtime dir&gt;/shm</code>, where every producer registers its segments with its process id, and counts the <em>orphans</em>: segments whose producer is no longer running (typically after a crash), which hold memory until reboot. Orphans are reported as <code>[WARN]</code>, and <code>mads doctor --fix</code> removes them. Windows frees a segment with its last handle and keeps no registry.</li>
 </ul>
+</section>
+<section id="interactive-demo" class="level2">
+<h2 class="anchored" data-anchor-id="interactive-demo">Interactive demo</h2>
+<iframe src="iframes/mads_shm_dataplane.html?embed" width="100%" height="1250" style="border:0">
+</iframe>
 </section>
 </section>
 <section id="part-3-programming-plugins-for-zero-copy" class="level1">
