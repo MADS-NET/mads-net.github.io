@@ -466,6 +466,21 @@ Important
 </div>
 <section id="new-features" class="level1">
 <h1>New features</h1>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>NEW VERSION!
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>MADS v3.0.0</strong> has been released on Oct.&nbsp;30th, 2026. This is a rich update with many new features, documented on this <a href="guides/v3.qmd">guide</a>.</p>
+<p>Also note that MADS v3 is a <strong>major update</strong> and requires to update code of custom agents and plugins developed on MADS v2.x.</p>
+<p>Want an <strong>interactive demo</strong> of MADS v3? Check out the <a href="https://pbosetti.github.io/mads-demo-kernel//" target="_blank">MADS in the browser</a> page: it boots a Linux kernel in your browser and lets you play with MADS (WebAssembly, nothing to install, completely safe and isolated).</p>
+</div>
+</div>
 <section id="faster-communication-on-the-same-computer" class="level2">
 <h2 class="anchored" data-anchor-id="faster-communication-on-the-same-computer">Faster communication on the same computer</h2>
 <p>Until v2, every agent talked to the broker over TCP, even when both ran on the same computer. In v3, when an agent finds the broker <strong>on its own host</strong>, it connects through <strong>ipc sockets</strong> (Unix domain sockets, also available on Windows 10 and later), which skip the whole network stack. Agents on other hosts keep using TCP, and the broker serves both at the same time.</p>
