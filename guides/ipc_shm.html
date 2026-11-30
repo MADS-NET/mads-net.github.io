@@ -408,7 +408,7 @@ cookieconsent.run({
 </nav>
     </div>
 <!-- main -->
-<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
+<main class="content" id="quarto-document-content" tabindex="-1">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
@@ -451,7 +451,7 @@ cookieconsent.run({
     <div>
     <div class="quarto-title-meta-heading">Modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date-modified">November 27, 2026</p>
+      <p class="date-modified">November 30, 2026</p>
     </div>
   </div>
     
@@ -656,7 +656,7 @@ Note
 </ul>
 </section>
 </section>
-<section id="part-2-the-shared-memory-data-plane" class="level1 page-columns page-full">
+<section id="part-2-the-shared-memory-data-plane" class="level1">
 <h1>Part 2: the shared-memory data plane</h1>
 <section id="the-model-in-plain-words" class="level2">
 <h2 class="anchored" data-anchor-id="the-model-in-plain-words">The model, in plain words</h2>
@@ -770,12 +770,9 @@ Note
 <li><strong><code>mads doctor</code>, check 9 (POSIX only).</strong> Lists the registry in <code>&lt;runtime dir&gt;/shm</code>, where every producer registers its segments with its process id, and counts the <em>orphans</em>: segments whose producer is no longer running (typically after a crash), which hold memory until reboot. Orphans are reported as <code>[WARN]</code>, and <code>mads doctor --fix</code> removes them. Windows frees a segment with its last handle and keeps no registry.</li>
 </ul>
 </section>
-<section id="interactive-demo" class="level2 page-columns page-full">
+<section id="interactive-demo" class="level2">
 <h2 class="anchored" data-anchor-id="interactive-demo">Interactive demo</h2>
-
-<div class="no-row-height column-margin column-container"><div class="margin-aside">
-<p>Open in a separate the simulator in a <a href="iframes/mads_shm_dataplane.html" target="_blank">separate window</a> to see the shared-memory data plane in action, bigger.</p>
-</div></div><iframe src="iframes/mads_shm_dataplane.html?embed" width="100%" height="1250" style="border:0">
+<iframe src="iframes/mads_shm_dataplane.html?embed" width="100%" height="1250" style="border:0">
 </iframe>
 </section>
 </section>
