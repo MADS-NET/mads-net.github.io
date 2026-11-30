@@ -21,10 +21,7 @@ This guide describes **MADS v3.x**. A v3 broker refuses v2 agents and vice versa
 # New features
 
 ::: {.callout-note}
-### NEW VERSION!
-**MADS v3.0.0** has been released on Oct. 30th, 2026. This is a rich update with many new features, documented on this [guide](guides/v3.qmd).
-
-Also note that MADS v3 is a **major update** and requires to update code of custom agents and plugins developed on MADS v2.x.
+### Interactive demo
 
 Want an **interactive demo** of MADS v3? Check out the [MADS in the browser](https://pbosetti.github.io/mads-demo-kernel//){target="_blank"} page: it boots a Linux kernel in your browser and lets you play with MADS (WebAssembly, nothing to install, completely safe and isolated).
 :::
