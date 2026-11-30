@@ -14,6 +14,7 @@ format: html
 
 Also note that MADS v3 is a **major update** and requires to update code of custom agents and plugins developed on MADS v2.x.
 
+Want an **interactive demo** of MADS v3? Check out the [MADS in the browser](https://pbosetti.github.io/mads-demo-kernel//){target="_blank"} page: it boots a Linux kernel in your browser and lets you play with MADS (WebAssembly, nothing to install, completely safe and isolated).
 :::
 
 
