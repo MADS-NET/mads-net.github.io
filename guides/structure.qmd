@@ -141,7 +141,7 @@ Settings are provided on tcp://127.0.0.1:9092 (loopback)
 Advertising service on UDP discovery port 39092 with room name 'mads'
             (preferring loopback for local agents)
 CTRL-C to immediate exit
-Type P to pause, R to resume, I for information, Q to clean quit
+Type P to pause/resume, F to restart the fleet, I for information, Q to clean quit
 N to show next IP address, X to restart and reload settings
 ```
 

@@ -98,7 +98,7 @@ the agent's locally-computed value for the same instant, storing the difference 
 `timecode_offset`.
 
 ::: {.callout-important}
-`timecode_offset` is **diagnostic only** — it is reported in `agent_event` payloads and in
+`timecode_offset` is **diagnostic only** — it is reported in `:agent_event` payloads and in
 `--info`-style output so you can spot clock skew between a device and the broker's host, but it is
 **not** applied to correct the `timecode` field of ordinary published messages. Two agents on hosts
 with different clocks will stamp genuinely different `timecode` values for the same real-world

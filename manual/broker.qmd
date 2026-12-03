@@ -32,6 +32,7 @@ Related guides:
 ```sh
 mads broker [-s|--settings path] [-r|--room[=name]] [-d|--daemon]
             [--crypto[=keyname]] [--keys_dir[=path]] [-v|--version] [-h|--help]
+mads broker --restart-fleet[=uri] [-s|--settings path] [--crypto[=keyname]]
 ```
 
 # Description
@@ -78,6 +79,7 @@ MsgPack, compression) evolve without any broker change.
 | `-d`, `--daemon` | Run non-interactively: no keyboard controls, real `SIGINT`/`SIGTERM` handling for clean shutdown. Intended for services. |
 | `--crypto[=keyname]` | Enable CURVE encryption on all three sockets (default key name `broker`). See [Security](#security). |
 | `--keys_dir[=path]` | Directory to search for CURVE key files (default: `etc` under the MADS installation prefix). |
+| `--restart-fleet[=uri]` | Do not start a broker: ask the running one to [restart the fleet](#restarting-the-fleet) and exit (status 1 if no broker answers). Without *uri*, uses `settings_address` from the settings file. |
 | `-v`, `--version` | Print version. |
 | `-h`, `--help` | Print usage. |
 
@@ -104,17 +106,11 @@ Unless `-d/--daemon` is given, the broker runs interactively and reads single ke
 |---|---|
 | `I` | Print live statistics (messages/bytes in and out, frontend and backend). |
 | `N` | Cycle through this host's settings URIs, one per network interface, plus the local `ipc://` settings endpoint when one is bound — use this to find the address remote agents should connect to. |
-| `P` | Pause forwarding. |
-| `R` | Resume forwarding. |
+| `P` | Pause or resume forwarding (a toggle: the footer reads *P resume* while paused). |
+| `F` | [Restart the fleet](#restarting-the-fleet), after a *Y/N* confirmation: `Y` confirms, any other key cancels. |
 | `Q` | Clean quit: stop advertising, close sockets, exit. |
 | `X` *(not on Windows)* | Clean quit **and relaunch** the broker process — the only way to make the broker pick up changes to its *own* frontend/backend/settings addresses (see below). |
 | Ctrl-C | Immediate exit, no cleanup. |
-
-::: {.callout-warning}
-The underlying ZeroMQ steerable-proxy library has a known quirk where the `PAUSE`/`RESUME` control
-commands are inverted (this is called out directly in the broker's own source comments). If pausing
-with `P` does not seem to stop traffic, try `R` instead.
-:::
 
 ::: {.callout-tip}
 Prefer `Q` over Ctrl-C when running interactively: `Q` stops the discovery advertisement and closes
@@ -130,8 +126,23 @@ updates the ini text it hands out to agents that request settings **from that po
 This reload only affects **what agents receive**, not the broker's own bound addresses:
 `frontend_address`, `backend_address`, and `settings_address` are read once at startup. Changing them
 in the ini requires a full broker restart — press `X` (Unix) or stop and relaunch the process.
-Agents that are already running keep their old settings until they themselves restart.
+Agents that are already running keep their old settings until they themselves restart, which a
+[fleet restart](#restarting-the-fleet) does for all of them at once.
 :::
+
+# Restarting the fleet
+
+A fleet restart publishes `{"cmd": "restart"}` on the reserved `:control` topic: every agent with
+remote control enabled exits and starts again, fetching its settings anew — the way to make a
+running fleet pick up an edited `mads.ini`. There are three ways to ask for it:
+
+- the `F` key, when the broker runs interactively (it asks for confirmation first);
+- `SIGUSR1`, e.g. `kill -USR1 <pid>` or `systemctl kill -s USR1 mads-broker` for a broker run as a
+  service (not on Windows);
+- `mads broker --restart-fleet`, which sends the `restart_fleet` command to the broker's settings
+  socket. It works on every OS, Windows included, and with `--crypto`.
+
+While the broker is paused, the restart goes out on resume.
 
 # Local transport (ipc)
 

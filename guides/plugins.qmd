@@ -164,8 +164,8 @@ The return value of `get_output()` can be:
 * `return_type::success`: the output document `out` has been filled correctly
 * `return_type::warning`: the user can set the `_error` string for adding a warning inside the `out` document  (field `["warning"]["get_output"]`); the rest of the document is filled as usual
 * `return_type::retry`: nothing is published by the plugin loader, skip to next iteration
-* `return_type::error`: nothing is published, the status line increments the counters; the user can set the `_error` string for publishing an error message to the `agent_event` special topic  (field `["error"]["get_output"]`).
-* `return_type::critical`: the execution stops, the `_error` string is printed and a message is published on `agent_event`.
+* `return_type::error`: nothing is published, the status line increments the counters; the user can set the `_error` string for publishing an error message to the `:agent_event` special topic  (field `["error"]["get_output"]`).
+* `return_type::critical`: the execution stops, the `_error` string is printed and a message is published on `:agent_event`.
 
 
 ### Filter plugin
@@ -189,9 +189,9 @@ The return value of `get_output()` can be:
   - `load_data()`: nothing is published by the plugin loader
   - `process()`: nothing is published by the plugin loader (but data has been loaded by `load_data()`)
 * `return_type::error`: 
-  - `load_data()`: nothing is published, the status line increments the counters; the user can set the `_error` string for publishing an error message to the `agent_event` special topic  (field `["error"]["load_data"]`). The `process()` method is not called.
-  - `process()`: nothing is published, the status line increments the counters; the user can set the `_error` string for publishing an error message to the `agent_event` special topic  (field `["error"]["process"]`).
-* `return_type::critical`: the execution stops, the `_error` string is printed and a message is published on `agent_event`.
+  - `load_data()`: nothing is published, the status line increments the counters; the user can set the `_error` string for publishing an error message to the `:agent_event` special topic  (field `["error"]["load_data"]`). The `process()` method is not called.
+  - `process()`: nothing is published, the status line increments the counters; the user can set the `_error` string for publishing an error message to the `:agent_event` special topic  (field `["error"]["process"]`).
+* `return_type::critical`: the execution stops, the `_error` string is printed and a message is published on `:agent_event`.
 
 
 ### Sink plugin
@@ -209,8 +209,8 @@ The return value of `load_data()` can be:
 * `return_type::success`: data has been correctly elaborated.
 * `return_type::warning`: the user can set the `_error` string, which is printed on console.
 * `return_type::retry`: nothing is done.
-* `return_type::error`: the user can set the `_error` string, which is printed on console and published on `agent_event` (field `["error"]["load_data"]`).
-* `return_type::critical`: the execution stops, the `_error` string is printed and a message is published on `agent_event`.
+* `return_type::error`: the user can set the `_error` string, which is printed on console and published on `:agent_event` (field `["error"]["load_data"]`).
+* `return_type::critical`: the execution stops, the `_error` string is printed and a message is published on `:agent_event`.
 
 
 ## Settings

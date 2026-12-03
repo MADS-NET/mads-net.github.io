@@ -79,7 +79,8 @@ sub_topic = ["commands"]            # sent from B to A
 ```
 
 ::: {.callout-important}
-`control` and `agent_event` topics are **never** relayed, regardless of `sub_topic` — remote-control
+The reserved topics, whose names start with `:` (`:control`, `:agent_event`, `:clocksync`,
+`:subscriptions`), are **never** relayed, regardless of `sub_topic` — remote-control
 commands and agent lifecycle events stay local to their own network. This is not configurable.
 :::
 

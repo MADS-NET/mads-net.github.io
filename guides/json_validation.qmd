@@ -80,9 +80,9 @@ According to this schema, a valid JSON message should be an object with three pr
 
 The plugin loads a named list of JSON schemas from a specific local file, default to `schemas.json`. Each schema is associated with a name (corresponding to a topic), and the plugin subscribes to a set of topics (defined in the MADS configuration file, as usual) that are expected to receive JSON messages conforming to the corresponding schema. For each subscribed topic there must be a corresponding schema in the `schemas.json` file, with the same name as the topic. For example, if the plugin subscribes to the topic `person`, there must be a schema named `person` in the `schemas.json` file.
 
-Any JSON object that does not conform to this schema will make the validator plugin produce an error message that describes the validation error, and an error message will be logged on the `agent_event` topic.
+Any JSON object that does not conform to this schema will make the validator plugin produce an error message that describes the validation error, and an error message will be logged on the `:agent_event` topic.
 
-Any incoming message on a topic, for which there is no corresponding schema in the `schemas.json` file, will be ignored by the plugin, and a warning message will be logged on the `agent_event` topic.
+Any incoming message on a topic, for which there is no corresponding schema in the `schemas.json` file, will be ignored by the plugin, and a warning message will be logged on the `:agent_event` topic.
 
 If the `schemas.json` file is not found or is invalid, the plugin will refuse to start.
 
@@ -115,4 +115,4 @@ The `schemas.json` file must be a valid JSON file, and each schema definition mu
 - Use the validator plugin to ensure that the JSON messages produced by your agents conform to a well-defined structure, and to catch any errors in the JSON messages as early as possible.
 - Keep the `schemas.json` file well organized and up to date, especially when you have many agents and topics in your MADS network. Consider grouping related schemas together, and using clear and descriptive names for the schemas and topics.
 - If you need to make changes to the JSON structure produced by an agent, remember to update the corresponding schema in the `schemas.json` file, and to check that all the agents that consume messages on the corresponding topic are compatible with the new structure.
-- Periodically run the validator plugin beside your agents and check the `agent_event` topic for any validation errors or warnings, and fix any issues as soon as possible to maintain the integrity of your MADS network.
+- Periodically run the validator plugin beside your agents and check the `:agent_event` topic for any validation errors or warnings, and fix any issues as soon as possible to maintain the integrity of your MADS network.

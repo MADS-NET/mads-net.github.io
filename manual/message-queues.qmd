@@ -105,7 +105,7 @@ other is a common source of "my filter doesn't produce output when idle" confusi
 [`enable_remote_control()`](message-routing.qmd) can run in two modes that trade off exactly who is
 allowed to call `receive()`:
 
-- **Inline** (the default, used by `filter`/`sink`): "control" messages are intercepted transparently
+- **Inline** (the default, used by `filter`/`sink`): `:control` messages are intercepted transparently
   inside whatever `receive()` calls the loop body already makes for its own data — no extra thread,
   but control commands are only processed as often as the loop itself polls.
 - **Threaded** (`enable_threaded_remote_control()`, used by `source`, which never otherwise reads

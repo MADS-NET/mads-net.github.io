@@ -517,8 +517,8 @@ clock_correction = false      # apply the offset to timestamp/timecode
 | `clock_correction` | If `true`, `timestamp` and `timecode` are corrected to the broker's clock, and every message carries `clock_offset_us` and `clock_ref`. |
 
 ::: callout-warning
-v2.5.0 uses a special topic named `clocksync` for these exchanges. Don't use
-that name for your own topics. Like the `control` and `agent_event` topics,
+These exchanges use the reserved `:clocksync` topic (`clocksync` before
+v3.1). Don't start your own topic names with `:`. Like the `:control` and `:agent_event` topics,
 it is automatically excluded from recordings made with `mads-record` and from
 `mads-federate`.
 :::

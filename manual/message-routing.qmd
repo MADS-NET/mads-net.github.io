@@ -38,18 +38,20 @@ subscription meant for just one of them.
 
 # Reserved topics
 
-A handful of topic names are used by the framework itself, not configured per-agent:
+A handful of topic names are used by the framework itself, not configured per-agent. Since v3.1 the
+administrative ones start with `:`, a prefix reserved for MADS (it also covers `:clocksync`, for
+clock synchronisation, and `:subscriptions`, the broker's optional subscription table):
 
 | Topic | Purpose | Notes |
 |---|---|---|
-| `control` | Remote-control commands (pause/resume/restart/shutdown) | Added to `sub_topic` **automatically** the moment `enable_remote_control()` is called — not something you set in the ini. See [source / filter / sink](source-filter-sink.qmd). |
-| `agent_event` | Startup/shutdown/message lifecycle events, published by `register_event()` | Every agent publishes here; [`mads federate`](federate.qmd) explicitly never relays it across networks. |
+| `:control` | Remote-control commands (pause/resume/restart/shutdown) | Added to `sub_topic` **automatically** the moment `enable_remote_control()` is called — not something you set in the ini. See [source / filter / sink](source-filter-sink.qmd). |
+| `:agent_event` | Startup/shutdown/message lifecycle events, published by `register_event()` | Every agent publishes here; [`mads federate`](federate.qmd) explicitly never relays it across networks. |
 | `logger_status` | 1/s heartbeat from [`mads logger`](logger.qmd) reporting its pause state | Published only by the logger. |
 | `metadata` | Convention for control-plane-style messages (e.g. the logger's own pause/resume) | Not enforced by the framework; a convention some agents (like the logger) follow. |
 
 ::: {.callout-warning}
 `enable_remote_control()` throws if called **after** `connect()` — it must run first, precisely
-because it needs to add `control` to `sub_topic` before the subscribe socket connects.
+because it needs to add `:control` to `sub_topic` before the subscribe socket connects.
 :::
 
 # Wire format
