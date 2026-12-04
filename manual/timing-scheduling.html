@@ -382,7 +382,7 @@ cookieconsent.run({
     <div>
     <div class="quarto-title-meta-heading">Modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date-modified">November 30, 2026</p>
+      <p class="date-modified">December 4, 2026</p>
     </div>
   </div>
     
@@ -492,7 +492,7 @@ Important
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>timecode_offset</code> is <strong>diagnostic only</strong> — it is reported in <code>agent_event</code> payloads and in <code>--info</code>-style output so you can spot clock skew between a device and the broker’s host, but it is <strong>not</strong> applied to correct the <code>timecode</code> field of ordinary published messages. Two agents on hosts with different clocks will stamp genuinely different <code>timecode</code> values for the same real-world instant; if that matters for your analysis, correct for <code>timecode_offset</code> yourself downstream (e.g. in the logger’s stored data).</p>
+<p><code>timecode_offset</code> is <strong>diagnostic only</strong> — it is reported in <code>:agent_event</code> payloads and in <code>--info</code>-style output so you can spot clock skew between a device and the broker’s host, but it is <strong>not</strong> applied to correct the <code>timecode</code> field of ordinary published messages. Two agents on hosts with different clocks will stamp genuinely different <code>timecode</code> values for the same real-world instant; if that matters for your analysis, correct for <code>timecode_offset</code> yourself downstream (e.g. in the logger’s stored data).</p>
 </div>
 </div>
 </section>

@@ -383,7 +383,7 @@ cookieconsent.run({
     <div>
     <div class="quarto-title-meta-heading">Modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date-modified">November 30, 2026</p>
+      <p class="date-modified">December 4, 2026</p>
     </div>
   </div>
     
@@ -423,7 +423,7 @@ Important
 </section>
 <section id="reserved-topics" class="level1">
 <h1>Reserved topics</h1>
-<p>A handful of topic names are used by the framework itself, not configured per-agent:</p>
+<p>A handful of topic names are used by the framework itself, not configured per-agent. Since v3.1 the administrative ones start with <code>:</code>, a prefix reserved for MADS (it also covers <code>:clocksync</code>, for clock synchronisation, and <code>:subscriptions</code>, the broker’s optional subscription table):</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -434,12 +434,12 @@ Important
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>control</code></td>
+<td><code>:control</code></td>
 <td>Remote-control commands (pause/resume/restart/shutdown)</td>
 <td>Added to <code>sub_topic</code> <strong>automatically</strong> the moment <code>enable_remote_control()</code> is called — not something you set in the ini. See <a href="../manual/source-filter-sink.html">source / filter / sink</a>.</td>
 </tr>
 <tr class="even">
-<td><code>agent_event</code></td>
+<td><code>:agent_event</code></td>
 <td>Startup/shutdown/message lifecycle events, published by <code>register_event()</code></td>
 <td>Every agent publishes here; <a href="../manual/federate.html"><code>mads federate</code></a> explicitly never relays it across networks.</td>
 </tr>
@@ -465,7 +465,7 @@ Warning
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>enable_remote_control()</code> throws if called <strong>after</strong> <code>connect()</code> — it must run first, precisely because it needs to add <code>control</code> to <code>sub_topic</code> before the subscribe socket connects.</p>
+<p><code>enable_remote_control()</code> throws if called <strong>after</strong> <code>connect()</code> — it must run first, precisely because it needs to add <code>:control</code> to <code>sub_topic</code> before the subscribe socket connects.</p>
 </div>
 </div>
 </section>

@@ -375,6 +375,7 @@ cookieconsent.run({
   <li><a href="#settings-file-resolution" id="toc-settings-file-resolution" class="nav-link" data-scroll-target="#settings-file-resolution">Settings file resolution</a></li>
   <li><a href="#interactive-controls" id="toc-interactive-controls" class="nav-link" data-scroll-target="#interactive-controls">Interactive controls</a></li>
   <li><a href="#live-settings-reload" id="toc-live-settings-reload" class="nav-link" data-scroll-target="#live-settings-reload">Live settings reload</a></li>
+  <li><a href="#restarting-the-fleet" id="toc-restarting-the-fleet" class="nav-link" data-scroll-target="#restarting-the-fleet">Restarting the fleet</a></li>
   <li><a href="#local-transport-ipc" id="toc-local-transport-ipc" class="nav-link" data-scroll-target="#local-transport-ipc">Local transport (ipc)</a>
   <ul class="collapse">
   <li><a href="#socket-files" id="toc-socket-files" class="nav-link" data-scroll-target="#socket-files">Socket files</a></li>
@@ -429,7 +430,7 @@ cookieconsent.run({
     <div>
     <div class="quarto-title-meta-heading">Modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date-modified">November 30, 2026</p>
+      <p class="date-modified">December 4, 2026</p>
     </div>
   </div>
     
@@ -459,7 +460,8 @@ cookieconsent.run({
 </div></div><section id="synopsis" class="level1">
 <h1>Synopsis</h1>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mads</span> broker [-s<span class="kw">|</span><span class="ex">--settings</span> path] [-r<span class="kw">|</span><span class="ex">--room[=name]]</span> [-d<span class="kw">|</span><span class="ex">--daemon]</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>            <span class="ex">[--crypto[=keyname]]</span> [--keys_dir<span class="pp">[</span><span class="ss">=path</span><span class="pp">]</span>] [-v<span class="kw">|</span><span class="ex">--version]</span> [-h<span class="kw">|</span><span class="ex">--help]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>            <span class="ex">[--crypto[=keyname]]</span> [--keys_dir<span class="pp">[</span><span class="ss">=path</span><span class="pp">]</span>] [-v<span class="kw">|</span><span class="ex">--version]</span> [-h<span class="kw">|</span><span class="ex">--help]</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">mads</span> broker <span class="at">--restart-fleet</span><span class="pp">[</span><span class="ss">=uri</span><span class="pp">]</span> [-s<span class="kw">|</span><span class="ex">--settings</span> path] [--crypto<span class="pp">[</span><span class="ss">=keyname</span><span class="pp">]</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="description" class="level1">
 <h1>Description</h1>
@@ -543,10 +545,14 @@ Important
 <td>Directory to search for CURVE key files (default: <code>etc</code> under the MADS installation prefix).</td>
 </tr>
 <tr class="even">
+<td><code>--restart-fleet[=uri]</code></td>
+<td>Do not start a broker: ask the running one to <a href="#restarting-the-fleet">restart the fleet</a> and exit (status 1 if no broker answers). Without <em>uri</em>, uses <code>settings_address</code> from the settings file.</td>
+</tr>
+<tr class="odd">
 <td><code>-v</code>, <code>--version</code></td>
 <td>Print version.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>-h</code>, <code>--help</code></td>
 <td>Print usage.</td>
 </tr>
@@ -574,10 +580,6 @@ Tip
 <h1>Interactive controls</h1>
 <p>Unless <code>-d/--daemon</code> is given, the broker runs interactively and reads single keystrokes:</p>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
 <thead>
 <tr class="header">
 <th>Key</th>
@@ -595,11 +597,11 @@ Tip
 </tr>
 <tr class="odd">
 <td><code>P</code></td>
-<td>Pause forwarding.</td>
+<td>Pause or resume forwarding (a toggle: the footer reads <em>P resume</em> while paused).</td>
 </tr>
 <tr class="even">
-<td><code>R</code></td>
-<td>Resume forwarding.</td>
+<td><code>F</code></td>
+<td><a href="#restarting-the-fleet">Restart the fleet</a>, after a <em>Y/N</em> confirmation: <code>Y</code> confirms, any other key cancels.</td>
 </tr>
 <tr class="odd">
 <td><code>Q</code></td>
@@ -615,19 +617,6 @@ Tip
 </tr>
 </tbody>
 </table>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Warning
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>The underlying ZeroMQ steerable-proxy library has a known quirk where the <code>PAUSE</code>/<code>RESUME</code> control commands are inverted (this is called out directly in the broker’s own source comments). If pausing with <code>P</code> does not seem to stop traffic, try <code>R</code> instead.</p>
-</div>
-</div>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -655,9 +644,19 @@ Important
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>This reload only affects <strong>what agents receive</strong>, not the broker’s own bound addresses: <code>frontend_address</code>, <code>backend_address</code>, and <code>settings_address</code> are read once at startup. Changing them in the ini requires a full broker restart — press <code>X</code> (Unix) or stop and relaunch the process. Agents that are already running keep their old settings until they themselves restart.</p>
+<p>This reload only affects <strong>what agents receive</strong>, not the broker’s own bound addresses: <code>frontend_address</code>, <code>backend_address</code>, and <code>settings_address</code> are read once at startup. Changing them in the ini requires a full broker restart — press <code>X</code> (Unix) or stop and relaunch the process. Agents that are already running keep their old settings until they themselves restart, which a <a href="#restarting-the-fleet">fleet restart</a> does for all of them at once.</p>
 </div>
 </div>
+</section>
+<section id="restarting-the-fleet" class="level1">
+<h1>Restarting the fleet</h1>
+<p>A fleet restart publishes <code>{"cmd": "restart"}</code> on the reserved <code>:control</code> topic: every agent with remote control enabled exits and starts again, fetching its settings anew — the way to make a running fleet pick up an edited <code>mads.ini</code>. There are three ways to ask for it:</p>
+<ul>
+<li>the <code>F</code> key, when the broker runs interactively (it asks for confirmation first);</li>
+<li><code>SIGUSR1</code>, e.g.&nbsp;<code>kill -USR1 &lt;pid&gt;</code> or <code>systemctl kill -s USR1 mads-broker</code> for a broker run as a service (not on Windows);</li>
+<li><code>mads broker --restart-fleet</code>, which sends the <code>restart_fleet</code> command to the broker’s settings socket. It works on every OS, Windows included, and with <code>--crypto</code>.</li>
+</ul>
+<p>While the broker is paused, the restart goes out on resume.</p>
 </section>
 <section id="local-transport-ipc" class="level1">
 <h1>Local transport (ipc)</h1>

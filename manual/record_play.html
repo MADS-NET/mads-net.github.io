@@ -432,7 +432,7 @@ cookieconsent.run({
     <div>
     <div class="quarto-title-meta-heading">Modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date-modified">November 30, 2026</p>
+      <p class="date-modified">December 4, 2026</p>
     </div>
   </div>
     
@@ -492,7 +492,7 @@ Warning
 <h1>Record a session</h1>
 <p><strong>mads-record</strong> is an ordinary MADS agent that subscribes per its <strong>sub_topic</strong> setting (MQTT-style wildcard filters supported, e.g.&nbsp;<strong>sensors/#</strong> or <strong>sensors/+/x</strong> – see <strong>CONTEXT.md</strong>’s “Settings model” section) and writes every message it receives to a bag file: a bespoke binary format that stores the exact multi-part wire frame (timestamp + topic + parts) byte-for-byte, so JSON payloads are never re-parsed/re-serialized and binary blobs are copied exactly once. Both JSON and blob messages round-trip through a bag byte-identical.</p>
 <p>The bag format is documented in full in <strong>src/bag.hpp</strong>. It carries a trailing index and footer for O(1) <strong>mads bag info</strong> and fast seeking; if <strong>mads-record</strong> is killed before it can write that footer (e.g.&nbsp;<strong>SIGKILL</strong>, a crash, a power loss), the file is still a valid, readable bag – <strong>mads-play</strong>/ <strong>mads bag</strong> fall back to a linear scan that recovers every complete record written so far.</p>
-<p>The administrative <strong>control</strong> and <strong>agent_event</strong> topics are never recorded, even under a catch-all <strong>sub_topic</strong> (e.g.&nbsp;<strong>sub_topic = [“”]</strong>), mirroring <strong>mads-federate</strong>’s own rationale for excluding them from automatic relaying: capturing (and later replaying, via <strong>mads-play</strong>) a remote-control command such as <strong>shutdown</strong> would be a footgun, not a feature.</p>
+<p>The reserved administrative topics, whose names start with <code>:</code> (<strong>:control</strong>, <strong>:agent_event</strong>, <strong>:clocksync</strong>, <strong>:subscriptions</strong>), are never recorded, even under a catch-all <strong>sub_topic</strong> (e.g.&nbsp;<strong>sub_topic = [“”]</strong>), mirroring <strong>mads-federate</strong>’s own rationale for excluding them from automatic relaying: capturing (and later replaying, via <strong>mads-play</strong>) a remote-control command such as <strong>shutdown</strong> would be a footgun, not a feature.</p>
 <p><strong>mads-record</strong> stops on <strong>SIGINT</strong>/<strong>SIGTERM</strong> (or after <strong>--count</strong> messages, if given), finalizing the bag file (writing its index/footer) before exiting.</p>
 <section id="options" class="level2">
 <h2 class="anchored" data-anchor-id="options">Options</h2>

@@ -389,7 +389,7 @@ cookieconsent.run({
     <div>
     <div class="quarto-title-meta-heading">Modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date-modified">November 30, 2026</p>
+      <p class="date-modified">December 4, 2026</p>
     </div>
   </div>
     
@@ -508,7 +508,7 @@ Important
 <h1>Remote control and socket ownership</h1>
 <p><a href="../manual/message-routing.html"><code>enable_remote_control()</code></a> can run in two modes that trade off exactly who is allowed to call <code>receive()</code>:</p>
 <ul>
-<li><strong>Inline</strong> (the default, used by <code>filter</code>/<code>sink</code>): “control” messages are intercepted transparently inside whatever <code>receive()</code> calls the loop body already makes for its own data — no extra thread, but control commands are only processed as often as the loop itself polls.</li>
+<li><strong>Inline</strong> (the default, used by <code>filter</code>/<code>sink</code>): <code>:control</code> messages are intercepted transparently inside whatever <code>receive()</code> calls the loop body already makes for its own data — no extra thread, but control commands are only processed as often as the loop itself polls.</li>
 <li><strong>Threaded</strong> (<code>enable_threaded_remote_control()</code>, used by <code>source</code>, which never otherwise reads from the subscriber at all): a dedicated background thread takes exclusive ownership of the subscriber socket so control commands are handled promptly regardless of loop pacing.</li>
 </ul>
 <div class="callout callout-style-default callout-warning callout-titled">

@@ -417,7 +417,7 @@ cookieconsent.run({
     <div>
     <div class="quarto-title-meta-heading">Modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date-modified">November 30, 2026</p>
+      <p class="date-modified">December 4, 2026</p>
     </div>
   </div>
     
@@ -670,7 +670,7 @@ Note
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="ex">Advertising</span> service on UDP discovery port 39092 with room name <span class="st">'mads'</span></span>
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>            <span class="kw">(</span><span class="ex">preferring</span> loopback for local agents<span class="kw">)</span></span>
 <span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="ex">CTRL-C</span> to immediate exit</span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="ex">Type</span> P to pause, R to resume, I for information, Q to clean quit</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="ex">Type</span> P to pause/resume, F to restart the fleet, I for information, Q to clean quit</span>
 <span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="ex">N</span> to show next IP address, X to restart and reload settings</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Look at the line <code>Settings are provided on tcp://127.0.0.1:9092 (loopback)</code>: If you repeatedly press <code>N</code>, it shows you the settings URI for all the available network interfaces. Suppose that the wired Ethernet <code>en0</code> is the one you want to use, note its URI (e.g.&nbsp;<code>tcp://192.168.1.220:9092</code>), then cycle the available addresses until you find the settings URI to be used for agents running on other machines:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mads</span> feedback <span class="at">-s</span> tcp://192.168.1.220:9092</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>

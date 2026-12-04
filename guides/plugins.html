@@ -430,7 +430,7 @@ cookieconsent.run({
     <div>
     <div class="quarto-title-meta-heading">Modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date-modified">November 30, 2026</p>
+      <p class="date-modified">December 4, 2026</p>
     </div>
   </div>
     
@@ -585,8 +585,8 @@ Important
 <li><code>return_type::success</code>: the output document <code>out</code> has been filled correctly</li>
 <li><code>return_type::warning</code>: the user can set the <code>_error</code> string for adding a warning inside the <code>out</code> document (field <code>["warning"]["get_output"]</code>); the rest of the document is filled as usual</li>
 <li><code>return_type::retry</code>: nothing is published by the plugin loader, skip to next iteration</li>
-<li><code>return_type::error</code>: nothing is published, the status line increments the counters; the user can set the <code>_error</code> string for publishing an error message to the <code>agent_event</code> special topic (field <code>["error"]["get_output"]</code>).</li>
-<li><code>return_type::critical</code>: the execution stops, the <code>_error</code> string is printed and a message is published on <code>agent_event</code>.</li>
+<li><code>return_type::error</code>: nothing is published, the status line increments the counters; the user can set the <code>_error</code> string for publishing an error message to the <code>:agent_event</code> special topic (field <code>["error"]["get_output"]</code>).</li>
+<li><code>return_type::critical</code>: the execution stops, the <code>_error</code> string is printed and a message is published on <code>:agent_event</code>.</li>
 </ul>
 </section>
 <section id="filter-plugin" class="level3">
@@ -614,10 +614,10 @@ Important
 </ul></li>
 <li><code>return_type::error</code>:
 <ul>
-<li><code>load_data()</code>: nothing is published, the status line increments the counters; the user can set the <code>_error</code> string for publishing an error message to the <code>agent_event</code> special topic (field <code>["error"]["load_data"]</code>). The <code>process()</code> method is not called.</li>
-<li><code>process()</code>: nothing is published, the status line increments the counters; the user can set the <code>_error</code> string for publishing an error message to the <code>agent_event</code> special topic (field <code>["error"]["process"]</code>).</li>
+<li><code>load_data()</code>: nothing is published, the status line increments the counters; the user can set the <code>_error</code> string for publishing an error message to the <code>:agent_event</code> special topic (field <code>["error"]["load_data"]</code>). The <code>process()</code> method is not called.</li>
+<li><code>process()</code>: nothing is published, the status line increments the counters; the user can set the <code>_error</code> string for publishing an error message to the <code>:agent_event</code> special topic (field <code>["error"]["process"]</code>).</li>
 </ul></li>
-<li><code>return_type::critical</code>: the execution stops, the <code>_error</code> string is printed and a message is published on <code>agent_event</code>.</li>
+<li><code>return_type::critical</code>: the execution stops, the <code>_error</code> string is printed and a message is published on <code>:agent_event</code>.</li>
 </ul>
 </section>
 <section id="sink-plugin" class="level3">
@@ -634,8 +634,8 @@ Important
 <li><code>return_type::success</code>: data has been correctly elaborated.</li>
 <li><code>return_type::warning</code>: the user can set the <code>_error</code> string, which is printed on console.</li>
 <li><code>return_type::retry</code>: nothing is done.</li>
-<li><code>return_type::error</code>: the user can set the <code>_error</code> string, which is printed on console and published on <code>agent_event</code> (field <code>["error"]["load_data"]</code>).</li>
-<li><code>return_type::critical</code>: the execution stops, the <code>_error</code> string is printed and a message is published on <code>agent_event</code>.</li>
+<li><code>return_type::error</code>: the user can set the <code>_error</code> string, which is printed on console and published on <code>:agent_event</code> (field <code>["error"]["load_data"]</code>).</li>
+<li><code>return_type::critical</code>: the execution stops, the <code>_error</code> string is printed and a message is published on <code>:agent_event</code>.</li>
 </ul>
 </section>
 </section>

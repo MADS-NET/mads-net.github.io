@@ -419,7 +419,7 @@ cookieconsent.run({
     <div>
     <div class="quarto-title-meta-heading">Modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date-modified">November 30, 2026</p>
+      <p class="date-modified">December 4, 2026</p>
     </div>
   </div>
     
@@ -491,8 +491,8 @@ cookieconsent.run({
 <span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>According to this schema, a valid JSON message should be an object with three properties: <code>name</code>, <code>nickname</code>, and <code>age</code>. The <code>name</code> and <code>age</code> properties are required, while the <code>nickname</code> property is optional. The <code>name</code> property should be a string, while the <code>age</code> property should be a non-negative integer.</p>
 <p>The plugin loads a named list of JSON schemas from a specific local file, default to <code>schemas.json</code>. Each schema is associated with a name (corresponding to a topic), and the plugin subscribes to a set of topics (defined in the MADS configuration file, as usual) that are expected to receive JSON messages conforming to the corresponding schema. For each subscribed topic there must be a corresponding schema in the <code>schemas.json</code> file, with the same name as the topic. For example, if the plugin subscribes to the topic <code>person</code>, there must be a schema named <code>person</code> in the <code>schemas.json</code> file.</p>
-<p>Any JSON object that does not conform to this schema will make the validator plugin produce an error message that describes the validation error, and an error message will be logged on the <code>agent_event</code> topic.</p>
-<p>Any incoming message on a topic, for which there is no corresponding schema in the <code>schemas.json</code> file, will be ignored by the plugin, and a warning message will be logged on the <code>agent_event</code> topic.</p>
+<p>Any JSON object that does not conform to this schema will make the validator plugin produce an error message that describes the validation error, and an error message will be logged on the <code>:agent_event</code> topic.</p>
+<p>Any incoming message on a topic, for which there is no corresponding schema in the <code>schemas.json</code> file, will be ignored by the plugin, and a warning message will be logged on the <code>:agent_event</code> topic.</p>
 <p>If the <code>schemas.json</code> file is not found or is invalid, the plugin will refuse to start.</p>
 </section>
 <section id="schema-file-generation" class="level2">
@@ -529,7 +529,7 @@ cookieconsent.run({
 <li>Use the validator plugin to ensure that the JSON messages produced by your agents conform to a well-defined structure, and to catch any errors in the JSON messages as early as possible.</li>
 <li>Keep the <code>schemas.json</code> file well organized and up to date, especially when you have many agents and topics in your MADS network. Consider grouping related schemas together, and using clear and descriptive names for the schemas and topics.</li>
 <li>If you need to make changes to the JSON structure produced by an agent, remember to update the corresponding schema in the <code>schemas.json</code> file, and to check that all the agents that consume messages on the corresponding topic are compatible with the new structure.</li>
-<li>Periodically run the validator plugin beside your agents and check the <code>agent_event</code> topic for any validation errors or warnings, and fix any issues as soon as possible to maintain the integrity of your MADS network.</li>
+<li>Periodically run the validator plugin beside your agents and check the <code>:agent_event</code> topic for any validation errors or warnings, and fix any issues as soon as possible to maintain the integrity of your MADS network.</li>
 </ul>
 
 

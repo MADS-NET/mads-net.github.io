@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "buffer": 600.0,
+  "window": 10.0,
+  "scripts": [],
+  "views": [
+    {
+      "id": 1,
+      "type": "Time series",
+      "options": {
+        "cursor": false,
+        "markers": false,
+        "snap": true
+      },
+      "sources": [
+        "/nesso/sensors/acc[0]",
+        "/nesso/sensors/acc[1]",
+        "/nesso/sensors/acc[2]"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "Time series",
+      "options": {
+        "cursor": false,
+        "markers": false,
+        "snap": true
+      },
+      "sources": [
+        "/nesso/sensors/gyr[0]",
+        "/nesso/sensors/gyr[1]",
+        "/nesso/sensors/gyr[2]"
+      ]
+    }
+  ],
+  "imgui_ini": "[Window][Sources]\nPos=0,21\nSize=330,779\nCollapsed=0\nDockId=0x00000003,0\n\n[Window][Views]\nPos=0,21\nSize=330,779\nCollapsed=0\nDockId=0x00000003,1\n\n[Window][Timeline]\nPos=0,802\nSize=1400,158\nCollapsed=0\nDockId=0x00000002,0\n\n[Window][view1]\nPos=332,21\nSize=1068,388\nCollapsed=0\nDockId=0x00000005,0\n\n[Window][view2]\nPos=332,411\nSize=1068,389\nCollapsed=0\nDockId=0x00000006,0\n\n[Docking][Data]\nDockSpace     ID=0x08BD597D Window=0x1BBC0F80 Pos=0,21 Size=1400,939 Split=Y\n  DockNode    ID=0x00000001 Parent=0x08BD597D SizeRef=1400,779 Split=X\n    DockNode  ID=0x00000003 Parent=0x00000001 SizeRef=330,779\n    DockNode  ID=0x00000004 Parent=0x00000001 SizeRef=1068,779 Split=Y\n      DockNode ID=0x00000005 Parent=0x00000004 SizeRef=1068,388 CentralNode=1\n      DockNode ID=0x00000006 Parent=0x00000004 SizeRef=1068,389\n  DockNode    ID=0x00000002 Parent=0x08BD597D SizeRef=1400,158\n"
+}
