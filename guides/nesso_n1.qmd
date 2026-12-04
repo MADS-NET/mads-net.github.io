@@ -1,0 +1,311 @@
+---
+title: "Arduino Nesso N1 as a MADS agent"
+author:
+  - name: "Paolo Bosetti"
+    affiliations:
+      - name: "University of Trento"
+date: 12/04/2026
+date-modified: today
+format: html
+draft: false
+categories: [arduino, hardware, esp32, agent, dashboard]
+abstract: |
+  The `arduino_mads` repository turns microcontroller boards into native MADS agents that talk directly to a broker over WiFi, with no PC in between. This guide focuses on its ready-made firmware for the Arduino Nesso N1: a pocket-sized board with an IMU, a touch display and a battery, which streams motion data and system telemetry to MADS. It covers flashing the board, getting it on WiFi with the `nesso-wifi` command, the on-board screens, the `mads.ini` settings it understands, and plotting its IMU data live with `mads dashboard`.
+---
+
+# What `arduino_mads` provides
+
+The desktop MADS agents are built on ZeroMQ and libsodium, which are far too large for a microcontroller. The [`arduino_mads`](https://github.com/MADS-NET/arduino_mads){target="_blank"} repository reimplements the part of the protocol that MADS actually uses, so that a board joins the network as a first-class agent: it fetches its settings from the broker, publishes JSON messages, and can subscribe to topics.
+
+| Part | What it is |
+|---|---|
+| **MadsUnoAgent** library | The MADS agent for Arduino sketches: publish JSON and binary blobs, subscribe, per-agent settings from `mads.ini`, CurveZMQ encryption, broker discovery by room. About 70 KB of flash. Runs on the Arduino UNO R4 WiFi and on ESP32 boards. |
+| **Nesso N1 agent** (`examples/nesso_n1_agent`) | Ready-made firmware for the Arduino Nesso N1, the subject of this guide. |
+| **NessoWiFiManager** library (`extras/NessoWiFiManager`) | WiFi setup for the Nesso: saved networks, on-screen choice, setup over Bluetooth LE. Independent of MADS. |
+| **`nesso-wifi`** (`extras/NessoWiFiManager/extras/nesso-wifi`) | The companion command that provisions a Nesso over Bluetooth LE from your computer. |
+
+If you write your own sketches with the library, the repository's README is the reference. The rest of this guide is about the Nesso firmware.
+
+## The Nesso N1 agent at a glance
+
+The [Arduino Nesso N1](https://store.arduino.cc/products/nesso-n1){target="_blank"} is a small ESP32-C6 board with a 6-axis IMU (accelerometer and gyroscope), a 1.14" touch display, a battery with a fuel gauge, a buzzer, two buttons (one of them yellow), and Grove and QWIIC connectors. With this firmware it:
+
+* joins one of up to 20 saved WiFi networks, set up from your computer with `nesso-wifi`;
+* finds its broker by **room** (MADS service discovery), by **address**, or both;
+* publishes IMU and pin readings on **`nesso/sensors`**, 100 Hz by default and up to 400 Hz, and battery, temperatures, WiFi and memory on **`nesso/system`**, 1 Hz by default;
+* shows live values on three screens you swipe through, where you can also change the publish rates and the room;
+* reads a topic prefix and a forced sampling period from its section of the broker's `mads.ini`;
+* beeps twice, rising, when it connects to the broker, and twice, falling, when it loses it.
+
+![The boot screen. Pressing the yellow button while the bar fills opens WiFi setup.](images/nesso_boot.png){width=60%}
+
+# Programming the Nesso
+
+You need [`arduino-cli`](https://arduino.github.io/arduino-cli/){target="_blank"} (or the Arduino IDE, see below), the ESP32 board package version 3.3.3 or later, and two libraries from the Library Manager:
+
+```sh
+arduino-cli core install esp32:esp32
+arduino-cli lib install ArduinoJson Arduino_Nesso_N1
+git clone https://github.com/MADS-NET/arduino_mads.git
+cd arduino_mads
+```
+
+`Arduino_Nesso_N1` also installs its own dependencies (M5GFX and the BMI270 driver). Connect the Nesso with a USB-C data cable and find its serial port with `arduino-cli board list` (on macOS it looks like `/dev/cu.usbmodem2101`, on Linux `/dev/ttyACM0`, on Windows `COM3`). Then, from the repository root:
+
+```sh
+arduino-cli compile --upload -p /dev/cu.usbmodem2101 \
+  --fqbn esp32:esp32:arduino_nesso_n1 \
+  --library . --library extras/NessoWiFiManager \
+  examples/nesso_n1_agent
+```
+
+The two `--library` options point at the MadsUnoAgent library (the repository root) and at NessoWiFiManager.
+
+::: {.callout-tip}
+## With the Arduino IDE
+Copy the repository folder into your sketchbook `libraries` folder (on macOS `~/Documents/Arduino/libraries`), and copy `extras/NessoWiFiManager` there as well, as a separate folder. Restart the IDE, select the *Arduino Nesso N1* board, and open *File → Examples → MadsUnoAgent → nesso_n1_agent*.
+:::
+
+## Building `nesso-wifi`
+
+`nesso-wifi` is a C++20 command-line tool built with CMake and Ninja; its dependencies are downloaded at configure time:
+
+```sh
+cd extras/NessoWiFiManager/extras/nesso-wifi
+cmake -Bbuild -GNinja
+cmake --build build
+./build/nesso-wifi --help
+```
+
+On macOS, the terminal application you run it from needs Bluetooth permission (*System Settings → Privacy & Security → Bluetooth*). On Linux, SimpleBLE needs the D-Bus development package (`libdbus-1-dev` on Debian and Ubuntu). The tool has been tested on macOS so far.
+
+::: {.callout-note}
+`nesso-wifi` uses the [SimpleBLE](https://github.com/simpleble/simpleble){target="_blank"} library, which is distributed under the Business Source License 1.1: free for non-commercial use. Commercial use needs a SimpleBLE license.
+:::
+
+# Getting the Nesso on WiFi
+
+The Nesso remembers up to 20 WiFi networks, most recently used first. At every boot it tries the last one it used, then the other saved networks that are in range. If none works, or none is saved yet, it opens **setup mode**:
+
+![Setup mode: the saved networks on the left, the board's Bluetooth name (`Nesso-XXXX`, from its MAC address) on the right.](images/nesso_setup.png){width=60%}
+
+In setup mode the Nesso accepts a new network from `nesso-wifi`, and at the same time lets you pick a saved one on its screen: swipe up or down (or press the second button) to move the highlight, and press the yellow button to join it. To open setup mode on purpose, for example to add a network while a saved one is in range, press the yellow button during the 2 s progress bar of the boot screen.
+
+## Adding a network with `nesso-wifi`
+
+With the Nesso in setup mode, run `nesso-wifi`. It finds the board over Bluetooth, asks it to scan for WiFi networks, and lists what the Nesso can see:
+
+```
+$ nesso-wifi
+Scanning for Nesso devices (5 s)...
+Connecting to Nesso-D948...
+Scanning WiFi networks...
+  #  SSID                              Signal        Security
+  1  Lab-WiFi                           -51 [####]  secured
+  2  Workshop                           -77 [#---]  secured
+Number, [r]escan, [h]idden, [s]aved, [q]uit: 1
+Password for 'Lab-WiFi' (empty = back):
+MADS discovery room (blank: none) []: mads
+MADS broker address (blank: none) []:
+MADS broker settings port [9092]:
+Connected to Lab-WiFi, IP 192.168.1.45. The Nesso has saved this network.
+```
+
+After the password, `nesso-wifi` asks for the **MADS settings of this network**: the discovery room, the broker address and the broker's settings port. They are stored with the network, so a Nesso that moves between a lab and home finds the right broker in each place. You need a room, an address, or both (see [Finding the broker](#finding-the-broker)). If the password is wrong, `nesso-wifi` says so and asks again. On success the Nesso saves the network, turns Bluetooth off and starts publishing.
+
+The same tool manages the saved networks, again with the Nesso in setup mode:
+
+| Command | Effect |
+|---|---|
+| `nesso-wifi --saved` | List the saved networks and their settings |
+| `nesso-wifi --ssid Lab-WiFi --password secret --set room=mads` | Add a network without prompts |
+| `nesso-wifi --edit Lab-WiFi --set address=192.168.1.10` | Change a saved network's settings, without the password |
+| `nesso-wifi --forget Workshop` | Forget one network (`--forget-all` forgets them all) |
+| `nesso-wifi --list` | Just list the Nesso boards in range |
+
+In the interactive mode, `s` opens a screen where you can edit (`e2`) or forget (`2`) a saved network. With several boards in range, `--device Nesso-D948` picks one.
+
+# Finding the broker
+
+Each saved network can carry a **room**, an **address** (and settings port), or both:
+
+* **room**: the Nesso listens for 3 s for the broker that advertises that room on the local network, the same discovery that `mads` agents use with `-r` (see the [auto-discovery guide](auto-discovery.qmd)). Nothing to change when the broker's IP address changes;
+* **address**: the broker's IP address or host name, with its settings port (9092 by default). Needed when the broker is on another subnet, since discovery broadcasts do not cross routers;
+* **both**: the room is tried first, and the address is the fallback.
+
+The Nesso cannot use a broker started with `--crypto`: it connects without encryption.
+
+If the board is on the right WiFi but the broker is in another room, you do not need `nesso-wifi`: swipe up on the **MADS** screen. The Nesso lists the rooms it hears on the network, with the one it uses marked by a dot; choose another with up/down swipes and press the yellow button. The room is saved for the current WiFi network and the Nesso restarts into it.
+
+![The room picker, opened with a swipe up on the MADS screen.](images/nesso_rooms.png){width=60%}
+
+# Using the Nesso
+
+The display has three screens. Swipe left or right to go through them.
+
+::: {layout-ncol=3}
+![**SENSORS**: acceleration (g) and angular rate (deg/s), the raw readings of the D1–D3 and Grove pins, and the rate actually sent.](images/nesso_sensors.png)
+
+![**SYSTEM**: battery charge, voltage and charging state, current and power, chip, IMU and fuel gauge temperatures, WiFi and uptime.](images/nesso_system.png)
+
+![**MADS**: the agent name, room, broker, topics, and where the sensors rate comes from.](images/nesso_mads.png)
+:::
+
+The dot at the top right is the broker link: green when connected, red when not. On the MADS screen, the topics are shown in white when they are the defaults and in yellow when the broker's `mads.ini` renamed them, and the room row says whether the broker was found through it (*in use*) or through the address (*not used*).
+
+| Where | Action | Effect |
+|---|---|---|
+| any screen | swipe left / right | next / previous screen |
+| SENSORS, SYSTEM | swipe up or down | open the publish rate picker for that topic |
+| MADS | swipe up | open the room picker |
+| SENSORS, SYSTEM, MADS | yellow button | screen off / on |
+| rate picker | swipe up / down | faster / slower |
+| rate picker | tap or yellow | save (kept across restarts) |
+| room picker | swipe up / down, then yellow | switch room (the Nesso restarts) |
+| pickers | swipe left / right | back, without changes |
+
+![The rate picker for `nesso/sensors`.](images/nesso_rate_picker.png){width=60%}
+
+The sensors rate can be 400, 200, 100 (default), 50, 25, 20, 10, 5, 2 or 1 Hz, and the system rate 1 (default), 0.5, 0.2 or 0.1 Hz. The screen turns off after 30 s without a touch or a button press, which saves about a quarter of the board's current on battery; a touch or the yellow button wakes it, and that input does nothing else.
+
+## What it publishes
+
+Up to 200 Hz, every `nesso/sensors` message carries one sample:
+
+```json
+{
+  "acc": [0.0132, -0.0027, 0.9922],
+  "gyr": [-0.12, -0.85, 0.18],
+  "gpio": {"d1": 0, "d2": 564, "d3": 564, "grove0": 544, "grove1": 523},
+  "agent_id": "20:6E:F1:12:34:56",
+  "hostname": "192.168.1.45",
+  "millis": 12863
+}
+```
+
+`acc` is in g and `gyr` in degrees per second, as `[x, y, z]`; `gpio` holds raw 12-bit ADC counts (`d1` is digital). `agent_id`, `hostname` and `millis` (milliseconds since boot) are added to every message.
+
+At **400 Hz** one message per sample would be too much for the WiFi link, so the samples are taken from the IMU's own buffer and sent in **batches**, usually 6 to 8 per message:
+
+```json
+{"acc": [[x, y, z], [x, y, z], ...], "gyr": [[x, y, z], ...],
+ "seq": 1234, "dt": 2.5, "gpio": {...}}
+```
+
+Sample `i` of a batch was taken at `(seq + i) * dt` ms after 400 Hz streaming started, on the IMU's clock; a jump in `seq` between messages means samples were lost. Measured on a Nesso: 200 Hz arrives at 200 messages/s, 400 Hz at about 404 samples/s (the IMU clock runs about 1% fast against the board's).
+
+`nesso/system` carries the slow-changing state:
+
+```json
+{
+  "battery": {"voltage": 4.194, "current": -0.12, "soc": 87, "charge": "not_charging",
+              "usb": false, "tte_min": 410, "...": "..."},
+  "temp": {"chip": 40.8, "imu": 39.2, "gauge": 36.1, "battery": 36.1},
+  "wifi": {"ssid": "Lab-WiFi", "ip": "192.168.1.45", "rssi": -52, "channel": 1},
+  "sys": {"uptime_s": 42, "heap": 185636, "screen": true, "...": "..."},
+  "pub": {"sensors_hz": 100, "sensors_sent_hz": 99.8, "failures": 0,
+          "broker": "192.168.1.10", "port": 9092, "via": "room"}
+}
+```
+
+# Settings in `mads.ini`
+
+The Nesso reads the `[nesso_n1]` section of the broker's `mads.ini`. Both keys are optional:
+
+```toml
+[nesso_n1]
+pub_topic = "lab1"   # topic prefix: lab1/sensors and lab1/system
+period = 10          # ms: forces the sensors rate
+```
+
+* `pub_topic` replaces the `nesso` prefix of both topics.
+* `period` forces the sensors rate to the available one nearest 1000/`period` Hz: `period = 7` (about 143 Hz) gives 100 Hz. While it is set, the rate picker on the Nesso shows why it cannot change the rate, and the rate you saved on the Nesso comes back as soon as `period` is removed. `nesso/system` reports it as `pub.period_ms`.
+
+Both are read once, when the Nesso connects after booting: restart it to apply a change.
+
+# Plotting the IMU with `mads dashboard`
+
+The [MADS dashboard](v3.qmd#live-data-dashboard) plots any field of any message live. Here is a complete, minimal setup to watch the Nesso's acceleration and angular rate. Put three files in an empty folder.
+
+`mads.ini`, the broker's settings:
+
+```toml
+[agents]
+frontend_address = "tcp://localhost:9090"
+backend_address = "tcp://localhost:9091"
+settings_address = "tcp://localhost:9092"
+
+[broker]
+frontend_address = "tcp://*:9090"
+backend_address = "tcp://*:9091"
+settings_address = "tcp://*:9092"
+
+# Read by the Nesso agent (agent name: nesso_n1). Both keys are optional.
+[nesso_n1]
+# pub_topic = "lab1"   # topic prefix: lab1/sensors, lab1/system
+# period = 10          # ms: forces the sensors rate (10 ms -> 100 Hz)
+```
+
+`director.toml`, so that [`mads director`](director.qmd) starts the broker and then the dashboard:
+
+```toml
+[broker]
+command = "mads broker -s mads.ini"
+tty = true
+
+[dashboard]
+command = "mads dashboard --verbose --layout nesso_dashboard.json -s tcp://localhost:9092 nesso/sensors nesso/system"
+after = "broker"
+```
+
+and the dashboard layout, [`nesso_dashboard.json`](files/nesso_dashboard.json){download="nesso_dashboard.json"}, which opens two time series views. Then, in that folder:
+
+```sh
+mads director
+```
+
+The broker starts and advertises the room `mads`, the Nesso connects to it (by room or by address, as set with `nesso-wifi`), and the dashboard shows its data:
+
+![`mads dashboard` plotting the three acceleration components (top) and angular rates (bottom) of a Nesso being moved by hand, at 50 Hz.](images/nesso_dashboard_imu.png)
+
+A few notes on the `director.toml`:
+
+* `--verbose` keeps the dashboard in the foreground, so that the director can follow it. By default the dashboard detaches from the process that started it, and the director would lose track of it.
+* The topics at the end of the dashboard command are subscription filters. If you set `pub_topic`, use the new names there and in the layout.
+* `-s tcp://localhost:9092` assumes the broker runs on the same computer; `mads dashboard -r` finds it by room instead.
+
+## Making your own layout
+
+The layout file is only a starting point. In the dashboard's *Sources* panel, expand `nesso → sensors → acc`, right-click `acc[0]` and choose **New Time series view**, then right-click `acc[1]` and `acc[2]` and choose **Add to Time series #1**. Do the same for `gyr`, and for any `nesso/system` field: numbers can go in a *Readout* view, which shows the latest value. Save the result with **File → Save layout…**, and load it at start with `--layout`.
+
+![A layout for `nesso/system`: the three temperatures over the last 100 s, and readouts of battery, WiFi signal, sent rate and screen state.](images/nesso_dashboard_system.png)
+
+::: {.callout-important}
+## Batched data cannot be plotted directly
+At 400 Hz the `acc` and `gyr` fields of a message are arrays of samples, not single samples (see [What it publishes](#what-it-publishes)), and the dashboard cannot draw them as a time series. To watch the IMU in the dashboard, set a rate of 200 Hz or less. Keep 400 Hz for agents that unpack the batches, such as a logger or a custom plugin.
+:::
+
+# Adding your own inputs
+
+To publish readings from sensors you attach to the Grove or QWIIC connectors, edit `examples/nesso_n1_agent/user_inputs.cpp` before flashing. It has three empty methods:
+
+* `begin()`, called once at start, to configure pins and sensors;
+* `sensors(msg)`, called for every `nesso/sensors` message;
+* `system(msg)`, called for every `nesso/system` message, the right place for slow sensors.
+
+Whatever a method adds to `msg` is published with that message; adding nothing changes nothing:
+
+```cpp
+void UserInputs::system(JsonObject msg) {
+  msg["co2_ppm"] = read_my_co2_sensor();
+}
+```
+
+The I2C bus is locked for you inside these methods, so QWIIC and Grove sensors can be read with `Wire` there. The file contains two commented examples.
+
+# Troubleshooting
+
+* **The dot stays red.** Open the MADS screen: if the broker row says *none found*, the Nesso has neither found its room nor got an address. Check the room name, or that the broker is on the same subnet; add an address with `nesso-wifi --edit`. The board needs a MADS v3 broker.
+* **`nesso-wifi` finds no Nesso.** The board must be in setup mode (press the yellow button during the boot bar). On macOS, check the terminal's Bluetooth permission.
+* **Two falling tones now and then.** The broker link dropped (the broker stopped, or the WiFi signal is weak). The Nesso reconnects by itself, with two rising tones.
+* **The Nesso never connects with an older firmware.** Builds made before December 2026 also expected `timecode_fps` in the `[agents]` section of `mads.ini`. Add `timecode_fps = 25` there, or update the firmware.
