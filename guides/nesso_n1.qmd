@@ -32,10 +32,11 @@ The [Arduino Nesso N1](https://store.arduino.cc/products/nesso-n1){target="_blan
 
 * joins one of up to 20 saved WiFi networks, set up from your computer with `nesso-wifi`;
 * finds its broker by **room** (MADS service discovery), by **address**, or both;
-* publishes IMU and pin readings on **`nesso/sensors`**, 100 Hz by default and up to 400 Hz, and battery, temperatures, WiFi and memory on **`nesso/system`**, 1 Hz by default;
+* is a MADS agent named after the board (`Nesso-XXXX`) unless you give it a name of your own;
+* publishes IMU and pin readings on **`<name>/sensors`**, 100 Hz by default and up to 400 Hz, and battery, temperatures, WiFi and memory on **`<name>/system`**, 1 Hz by default;
 * shows live values on three screens you swipe through, where you can also change the publish rates and the room;
-* reads a topic prefix and a forced sampling period from its section of the broker's `mads.ini`;
-* beeps twice, rising, when it connects to the broker, and twice, falling, when it loses it.
+* reads a topic root and a forced sampling period from its own section of the broker's `mads.ini`;
+* beeps twice, rising, when it connects to the broker, and twice, falling, when it loses it, and blinks its green LED once for each system message the broker takes.
 
 ![The boot screen. Pressing the yellow button while the bar fills opens WiFi setup.](images/nesso_boot.png){width=60%}
 
@@ -121,9 +122,27 @@ The same tool manages the saved networks, again with the Nesso in setup mode:
 | `nesso-wifi --ssid Lab-WiFi --password secret --set room=mads` | Add a network without prompts |
 | `nesso-wifi --edit Lab-WiFi --set address=192.168.1.10` | Change a saved network's settings, without the password |
 | `nesso-wifi --forget Workshop` | Forget one network (`--forget-all` forgets them all) |
+| `nesso-wifi --set name=nesso` | Rename the board's agent (see [Naming the agent](#naming-the-agent)) |
 | `nesso-wifi --list` | Just list the Nesso boards in range |
 
-In the interactive mode, `s` opens a screen where you can edit (`e2`) or forget (`2`) a saved network. With several boards in range, `--device Nesso-D948` picks one.
+In the interactive mode, `s` opens a screen where you can edit (`e2`) or forget (`2`) a saved network, and `d` edits the board's own settings (see the next section). With several boards in range, `--device Nesso-D948` picks one.
+
+# Naming the agent
+
+Every Nesso is a MADS agent with a **name**. Out of the box it is the board's own name, `Nesso-XXXX`, where `XXXX` are the last two bytes of its MAC address: the same name shown at the top right of the WiFi setup screen and on the MADS screen. The name does two things:
+
+* it is the **section of `mads.ini`** the Nesso reads its settings from, `[Nesso-D948]` for example;
+* it is the **root of its topics**: `Nesso-D948/sensors` and `Nesso-D948/system`.
+
+So several boards on the same broker never mix their data. To give a board a name of your own, put it in setup mode and run:
+
+```sh
+nesso-wifi --set name=nesso
+```
+
+The name belongs to the board, not to a WiFi network: it is the same on every network, and `--forget-all` keeps it. `nesso-wifi --saved` shows it on a `Device` line above the networks; `--set name=` (empty) restores the default.
+
+**In the rest of this guide the board is called `nesso`**, so its topics are `nesso/sensors` and `nesso/system` and its `mads.ini` section is `[nesso]`. With the default name, read `Nesso-XXXX` wherever `nesso` appears.
 
 # Finding the broker
 
@@ -151,7 +170,7 @@ The display has three screens. Swipe left or right to go through them.
 ![**MADS**: the agent name, room, broker, topics, and where the sensors rate comes from.](images/nesso_mads.png)
 :::
 
-The dot at the top right is the broker link: green when connected, red when not. On the MADS screen, the topics are shown in white when they are the defaults and in yellow when the broker's `mads.ini` renamed them, and the room row says whether the broker was found through it (*in use*) or through the address (*not used*).
+The dot at the top right is the broker link: green when connected, red when not; while it is green, the board's green LED blinks once for every system message the broker receives. On the MADS screen, the first row is the agent name, the topics are shown in white when they are the defaults and in yellow when the broker's `mads.ini` renamed them, and the room row says whether the broker was found through it (*in use*) or through the address (*not used*).
 
 | Where | Action | Effect |
 |---|---|---|
@@ -210,15 +229,15 @@ Sample `i` of a batch was taken at `(seq + i) * dt` ms after 400 Hz streaming st
 
 # Settings in `mads.ini`
 
-The Nesso reads the `[nesso_n1]` section of the broker's `mads.ini`. Both keys are optional:
+The Nesso reads the section of the broker's `mads.ini` named after the agent ([Naming the agent](#naming-the-agent)): `[nesso]` here, `[Nesso-D948]` for a board with the default name. Both keys are optional:
 
 ```toml
-[nesso_n1]
-pub_topic = "lab1"   # topic prefix: lab1/sensors and lab1/system
+[nesso]
+pub_topic = "lab1"   # topic root: lab1/sensors and lab1/system
 period = 10          # ms: forces the sensors rate
 ```
 
-* `pub_topic` replaces the `nesso` prefix of both topics.
+* `pub_topic` replaces the agent name as the root of both topics.
 * `period` forces the sensors rate to the available one nearest 1000/`period` Hz: `period = 7` (about 143 Hz) gives 100 Hz. While it is set, the rate picker on the Nesso shows why it cannot change the rate, and the rate you saved on the Nesso comes back as soon as `period` is removed. `nesso/system` reports it as `pub.period_ms`.
 
 Both are read once, when the Nesso connects after booting: restart it to apply a change.
@@ -240,9 +259,9 @@ frontend_address = "tcp://*:9090"
 backend_address = "tcp://*:9091"
 settings_address = "tcp://*:9092"
 
-# Read by the Nesso agent (agent name: nesso_n1). Both keys are optional.
-[nesso_n1]
-# pub_topic = "lab1"   # topic prefix: lab1/sensors, lab1/system
+# Read by the Nesso agent named "nesso". Both keys are optional.
+[nesso]
+# pub_topic = "lab1"   # topic root: lab1/sensors, lab1/system
 # period = 10          # ms: forces the sensors rate (10 ms -> 100 Hz)
 ```
 
@@ -271,7 +290,7 @@ The broker starts and advertises the room `mads`, the Nesso connects to it (by r
 A few notes on the `director.toml`:
 
 * `--verbose` keeps the dashboard in the foreground, so that the director can follow it. By default the dashboard detaches from the process that started it, and the director would lose track of it.
-* The topics at the end of the dashboard command are subscription filters. If you set `pub_topic`, use the new names there and in the layout.
+* The topics at the end of the dashboard command are subscription filters, and the layout's plots refer to `/nesso/sensors/...`: both assume the agent is called `nesso`. For a board with another name, or with a `pub_topic`, use that root in both places (in the layout file, replace `/nesso/` in the `sources` lists).
 * `-s tcp://localhost:9092` assumes the broker runs on the same computer; `mads dashboard -r` finds it by room instead.
 
 ## Making your own layout
@@ -308,4 +327,5 @@ The I2C bus is locked for you inside these methods, so QWIIC and Grove sensors c
 * **The dot stays red.** Open the MADS screen: if the broker row says *none found*, the Nesso has neither found its room nor got an address. Check the room name, or that the broker is on the same subnet; add an address with `nesso-wifi --edit`. The board needs a MADS v3 broker.
 * **`nesso-wifi` finds no Nesso.** The board must be in setup mode (press the yellow button during the boot bar). On macOS, check the terminal's Bluetooth permission.
 * **Two falling tones now and then.** The broker link dropped (the broker stopped, or the WiFi signal is weak). The Nesso reconnects by itself, with two rising tones.
+* **The topics changed after a firmware update.** Builds made before December 2026 published on `nesso/sensors` and `nesso/system` and read the `[nesso_n1]` section of `mads.ini`; now the topics and the section follow the agent name. `nesso-wifi --set name=nesso` brings the old topics back; move the `mads.ini` settings to a `[nesso]` section.
 * **The Nesso never connects with an older firmware.** Builds made before December 2026 also expected `timecode_fps` in the `[agents]` section of `mads.ini`. Add `timecode_fps = 25` there, or update the firmware.
