@@ -67,7 +67,7 @@ The editor can also **edit the settings of a running broker from another compute
 
 ## Live data dashboard
 
-The new **`mads dashboard`** command (`mads-dashboard` on Windows) is a desktop app that connects to a broker, receives the messages published by the agents, and plots them live. You build the layout by right-clicking a field in the *Sources* tree and choosing a view: time series, readouts, XY and 3D trajectories, histograms, spectra, box plots and heat maps.
+The new **`mads dashboard`** command (`mads-dashboard` on Windows) is a desktop app that connects to a broker, receives the messages published by the agents, and plots them live. You build the layout by right-clicking a field in the *Sources* tree and choosing a view: time series, readouts, XY and 3D trajectories, histograms, spectra, box plots and heat maps. More details in the [dedicated guide](./dashboard.qmd).
 
 ![The dashboard plotting live data. Note the `connected ipc://…` label in the top bar: the dashboard runs on the broker's computer, so it uses the local transport.](images/v3_dashboard.png)
 

@@ -1,0 +1,355 @@
+---
+title: "MADS Dashboard"
+author:
+  - name: "Paolo Bosetti"
+    affiliations:
+      - name: "University of Trento"
+date: 12/16/2026
+date-modified: today
+format: html
+draft: false
+categories: [v3, dashboard, gui, visualization, lua, scripts, intermediate]
+abstract: |
+  `mads dashboard` is a desktop app that plots live data from a MADS network. It connects to a broker, receives the messages published by the agents, and shows any of their fields in views you arrange on screen: time series, readouts, XY and 3D trajectories, histograms, spectra, box plots and heat maps. This guide covers starting and connecting it, building a layout, how it times the data (including boards with no clock and sources that publish chunks of samples), saving layouts and exporting to HDF5, and writing small Lua scripts that compute derived data, such as filters, spectra or Euler angles, that you plot like any other field.
+---
+
+# What the dashboard is
+
+The dashboard is a MADS **sink**: it subscribes to topics and never publishes anything, so you can start and stop it at any time without disturbing the agents. Everything you see is built from the JSON messages as they arrive. You don't declare the data in advance: the dashboard lists every field it receives, and you pick the ones to plot.
+
+![The dashboard plotting live data. The *Sources* tree is on the left, the views in the middle, the *Timeline* at the bottom.](images/v3_dashboard.png)
+
+The window has four areas:
+
+* the **menu bar**, with the *File* menu, the connection state, the message rate, the memory used by the buffered data and the frame rate;
+* **Sources** (left): a tree of every field received so far, with its latest value; the **Scripts** tab next to it holds the Lua scripts (see [Scripts](#scripts));
+* **Views** (centre): the plots, each in its own window, which you can drag, dock and tab;
+* the **Timeline** (bottom): pause, the time window, the buffer length and a scrub slider.
+
+The dashboard comes with the standard MADS installers, as part of the GUI apps.
+
+# Starting and connecting
+
+```sh
+mads dashboard [options] [topic ...]
+```
+
+::: {.callout-warning}
+### Windows specific note
+As for any other MADS command, on Windows you have to type `mads-dashboard` (note the hyphen!).
+:::
+
+The dashboard finds its broker like any other agent:
+
+```sh
+mads dashboard -s tcp://192.168.1.10:9092   # by the broker's settings address
+mads dashboard --room=mads                  # by room discovery
+mads dashboard -r                           # room discovery, room "mads"
+```
+
+The `topic` arguments are subscription filters, and MQTT-style wildcards are allowed. Without them, the `[dashboard]` section of `mads.ini` decides, and if there's no such section the dashboard subscribes to **all** topics. That is usually what you want.
+
+::: {.callout-important}
+Write the room as `--room=NAME`, in one word. In `--room NAME`, the name is read as a topic filter, so nothing is received.
+:::
+
+By default the command returns at once and the GUI runs **detached** from the terminal, with its output discarded. The dashboard-specific options are:
+
+| Option | Meaning |
+|---|---|
+| `--verbose` | Run in the foreground, with output on the terminal, so Ctrl+C quits. Use it when another program starts the dashboard and should follow it, such as [`mads director`](director.qmd). |
+| `--layout FILE` | Open this layout instead of the last session (see [Layouts, session and export](#layouts-session-and-export)). |
+| `--stats` | Print performance statistics every second (frame rate, message rate, end-to-end lag, dropped messages). Implies `--verbose`. |
+
+The usual agent options are also accepted, including `--crypto` and the key options for a broker started with CURVE encryption, and `--transport`. To change the broker while the dashboard runs, use **File → Connect…**, which has the same choices as the command line.
+
+# Building a layout
+
+## The Sources tree
+
+Every value received has a **keypath**: a `/`, the topic, then one `/key` for each level of nesting, and `[i]` for each array index. A message published on topic `imu` like this one:
+
+```json
+{ "acc": [0.01, -0.02, 0.99], "temp": { "cpu": 41.5 }, "state": "run" }
+```
+
+gives the keypaths `/imu/acc`, `/imu/acc[0]`, `/imu/acc[1]`, `/imu/acc[2]`, `/imu/temp/cpu` and `/imu/state`. Numeric arrays of up to 16 elements also get one keypath per element, so you can plot a single component. The tree groups keypaths by their parts; hover over a field to see its full keypath and its last value.
+
+The first value of a field sets its **kind**, which decides the views it can go into:
+
+| Kind | Example | Views |
+|---|---|---|
+| Number | `temp/cpu` | Time series, Readout, XY, XYZ, Histogram, Spectrum, Boxplot |
+| Bool | `alarm` | Time series, Readout |
+| String | `state` | Time series (as labelled event lines), Readout |
+| Array | `acc` (a list of numbers) | Readout, XY, XYZ, XY curve |
+| Matrix | `map` (rows of numbers, all the same length) | Heatmap |
+
+## Views
+
+**Right-click a field** and choose **New *type* view**: the menu lists only the view types that accept its kind. To put more fields in the same plot, right-click them and choose **Add to *view***. Each view has a *Sources* menu, to remove a field, and an *Options* menu.
+
+| View | Shows |
+|---|---|
+| **Time series** | Lines against time. Strings are drawn as vertical lines labelled with each new value. Option: a cursor that reads out the values, with a *Copy* button. |
+| **Readout** | A table of the latest values, in a large font, and their age. |
+| **XY** | Traces of one value against another. An array of 2 or more elements is X and Y by itself; two numbers make one trace. |
+| **XYZ** | The same in 3D, with equal scales. A 7-element pose `[x, y, z, qw, qx, qy, qz]` also gets its body axes drawn. |
+| **XY curve** | One curve from two arrays of equal length, such as `{"x": [...], "y": [...]}`. Right-click the parent node (`xy`) to create it. |
+| **Histogram** | The distribution of values over the time window. |
+| **Spectrum** | The amplitude spectrum (FFT) over the time window, in Hz. |
+| **Boxplot** | One box per field over the time window. |
+| **Heatmap** | The latest matrix, with a colour bar. |
+
+Plots scale themselves as the data grow. Drag, zoom or scroll to set the axes by hand, and **double-click** to go back to autoscale.
+
+## The Timeline
+
+All the views follow one timeline:
+
+* **Pause** (the button, or the space bar) freezes the display; data keep arriving and are buffered. While paused, the **scrub** slider moves through the buffered data, and every view follows it.
+* **window** is the span every view shows or uses: the length of a time series, and the input of histograms, spectra and box plots.
+* **buffer** is how much history is kept, in seconds (600 by default, `0` for unlimited). The memory used is shown in the menu bar.
+
+# How the data are timed
+
+The samples of a topic are timed by its MADS `timecode` by default, and by the time of reception when there's no timecode. All times are UTC, and the time axes show clock time.
+
+A topic can be timed by one of its own fields instead: right-click it and choose **Use as time of *topic***. This is useful for data replayed from a file, or for a sender that stamps its readings itself.
+
+* A `$date` field (an ISO 8601 string, or milliseconds since the epoch) is used as it is.
+* For a number, a submenu picks its unit: seconds, milliseconds or microseconds.
+* **Since boot**: for a board with no wall clock that publishes a counter from its start, such as Arduino `millis()`, pick the unit under *Since boot*. The dashboard aligns the counter to the time of reception. Samples keep the board's own spacing, free of network jitter, and show as clock time next to the other topics.
+
+The field that times a topic is greyed in the tree and marked `(time scale)`. Choosing a time field clears that topic's data, as the old and new times can't be compared. To go back, right-click the topic name and choose **Use MADS timecode as time**.
+
+::: {.callout-note}
+A numeric time field that is not counted since boot and is not epoch-like, for example a simulation time starting from 0, is shown as plain seconds. All topics share one timeline that follows the newest time. So while clock-timed topics are running, such a topic is out of view: pause and scrub to find it.
+:::
+
+## Buffered fields
+
+Fast sources often sample at a high rate and publish a **chunk of samples** per message: `"acc": [[0.01, -0.02, 0.99], [0.02, -0.01, 0.98], ...]`, one row per reading, instead of one `[ax, ay, az]` per message. The dashboard can't tell such a chunk from a matrix meant for a heatmap, so you tell it: right-click the field and tick **Buffered (chunks of samples)**.
+
+Each element of a buffered field then becomes a sample of its own. A chunk of numbers becomes a number field, and a chunk of arrays becomes an array field, with its `[i]` elements. Every view, script and export sees single samples, and chunks can vary in size. As for the timing:
+
+* the chunk's time is taken as the time of its **last** sample, and the samples are spread evenly back to the previous chunk;
+* if the topic is timed by an **array** field with one time per sample, those times are used instead;
+* the first chunk after marking is dropped, as the time since the previous one is not known yet.
+
+For a board such as the [Arduino Nesso N1](nesso_n1.qmd), which publishes its IMU in chunks at high rates and carries a `millis` counter, mark `acc` and `gyr` as buffered and use `millis` as *milliseconds since boot*.
+
+Buffered marks and time fields are saved with the layout.
+
+# Scripts
+
+A script is a small [Lua 5.4](https://www.lua.org/manual/5.4/){target="_blank"} file that computes new data from **one field**: a filtered signal, Euler angles from a quaternion, a spectrum, a running statistic. You run a script on a field from the Sources tree, much as you open a view on it. Its results appear in the Sources tree as a **derived topic**, whose name starts with `~`, and every view can plot them. Derived topics are saved in HDF5 exports too. Nothing is sent to the broker.
+
+The same script can run on several fields at once: each run has its own output topic and its own state. Scripts are for quick, light processing inside the dashboard. For heavy work (NumPy, machine learning) or results that other agents need, write a MADS [filter](plugins.qmd) instead, and plot the topic it publishes.
+
+## Running a script
+
+1. Right-click a field in the Sources tree and choose **Run script ▸ *script***. The menu lists only the scripts that accept the field's kind.
+2. The submenu shows the **output topic**, `~<script>:<topic>.<field>` by default (for example `~smooth:imu.acc`). Edit it if you like, then click **Run** or press Enter.
+3. The run starts at once, and its topic appears in the Sources tree.
+
+The **Scripts** tab lists the script folders, the scripts in each, and the runs of each script, with:
+
+* a checkbox to pause and resume the run (resuming restarts its state);
+* the number of calls and the mean time per call;
+* the last line the script printed, if any;
+* **×** to stop and remove the run, with its topic and data. Right-clicking the `~` topic in Sources and choosing **Remove** does the same.
+
+Runs are saved with the session and in layout files. Derived `~` topics can't be the input of a script, so scripts can't feed each other in a loop.
+
+## Script folders
+
+The first folder in the list is always `$(mads -p)/share/mads-dashboard/scripts`, where the examples are installed; it can't be removed. **Add folder…** adds your own; right-click a folder to open it in the file manager or remove it from the list.
+
+Edit the scripts in any editor: the dashboard reloads a file about a second after it is saved, and restarts its runs. A script's name is its file name without `.lua`.
+
+::: {.callout-tip}
+Installing MADS again overwrites the examples. To change one, copy it to a folder of your own and rename it.
+:::
+
+## The script contract
+
+A script defines a `process` function and, optionally, the kinds of data it accepts:
+
+```lua
+-- Low-pass filter of a number
+accepts = "number"          -- optional: the kinds of data the script takes
+
+local alpha, lp = 0.1, nil  -- outside process(): kept between calls
+function process(x, t)      -- x: the field's value; t: its time (seconds)
+  lp = lp and lp + alpha * (x - lp) or x
+  return { lp = lp, raw = x }
+end
+```
+
+* **`process(x, t)`** (required) is called for every message that has the field. For a [buffered field](#buffered-fields), it is called once per sample, each with its own `t`.
+  - `x` is the field's value: a number, a boolean, a string, an array of numbers, or a matrix (an array of rows). Lua arrays are 1-based: `x[1]` is the element the Sources tree calls `[0]`.
+  - `t` is the sample time in seconds, as described in [How the data are timed](#how-the-data-are-timed): UTC seconds since the epoch for clock-timed topics.
+* **`accepts`** (optional) is a kind, or a list of kinds: `"number"`, `"bool"`, `"string"`, `"array"`, `"matrix"`. Without it, the script is offered on every field.
+* **State**: variables outside `process` keep their values between calls, so a script can hold filter states, counters and buffers. Each run has its own copy.
+* **Settings**, such as a filter constant or a window length, go at the top of the script.
+
+What `process` returns becomes one message of the output topic, at time `t`, so it lines up with its input on the timeline:
+
+| `process` returns | You get |
+|---|---|
+| a table with named fields | one keypath per field: `/~smooth:imu.acc/lp`, … |
+| a number, boolean, string or array | the keypath `/<output topic>/value` |
+| `nil` | nothing: use it to decimate, or to emit only now and then |
+
+The kind of each result decides which views accept it, as for any other field. Two shapes are worth knowing: `{ x = {...}, y = {...} }`, two arrays of equal length, goes into an **XY curve** view (for example a spectrum, frequency against amplitude), and an array of equal-length arrays is a matrix for a **Heatmap** (for example a waterfall of spectra).
+
+## What a script can use
+
+Scripts run in a sandbox:
+
+* **available**: the Lua base functions, `math`, `string`, `table`, `os.clock` and `os.time`, plus the `dash` and `sig` libraries below;
+* **not available**: files (`io`, `dofile`), processes (`os.execute`) and modules (`require`).
+
+`print(...)` doesn't go to a terminal, as the dashboard usually runs detached. Its **last line** is shown under the run in the Scripts tab instead, which is handy for debugging.
+
+### The `dash` library
+
+| Function | Returns |
+|---|---|
+| `dash.fft(t, v)` | The amplitude spectrum of samples `v` taken at times `t`, computed as in the Spectrum view: `{ f = {...}, amp = {...} }` (frequency in Hz, amplitude). |
+| `dash.acf(t, v [, maxlag])` | The normalised autocorrelation of `v` (1 at lag 0) for lags 0 to `maxlag` samples (default: half the samples): `{ lag = {...}, r = {...} }`, with `lag` in seconds. `nil` if `v` has fewer than 2 samples or is constant. |
+| `dash.window(n)` | A window of the last `n` samples, see below. |
+| `dash.quat_to_euler(q)` | `roll, pitch, yaw` in degrees (three values) from the quaternion `q = {qw, qx, qy, qz}`, normalised first. Yaw about z, then pitch about y, then roll about x. |
+| `dash.euler_to_quat(roll, pitch, yaw)` | The inverse: the unit quaternion `{qw, qx, qy, qz}` from angles in degrees. |
+| `dash.parse_iso_date(s)` | The ISO 8601 date-time `s` (`2024-06-01T12:34:56.789Z`, with an offset, or with no zone for UTC) as UTC seconds since the epoch, or `nil`. A script run on a `$date` field gets the string. |
+
+For `dash.fft` and `dash.acf`, `t` and `v` must be arrays of numbers of equal length.
+
+`dash.window(n)` returns a ring buffer of `(time, value)` pairs, for computations over recent data. When it is full, adding a sample drops the oldest:
+
+| Method | Does |
+|---|---|
+| `w:push(t, v)` | Adds a sample. `v` can be anything, such as a number or a whole array. |
+| `w:full()` | `true` once it holds `n` samples. |
+| `w:size()`, `#w` | How many samples it holds. |
+| `w:count()` | How many samples were ever pushed: use it to act every *k* samples. |
+| `w:times()`, `w:values()` | The times and the values, as arrays, oldest first. |
+| `w:clear()` | Empties it. |
+
+### The `sig` library
+
+The global `sig` is [**siglua**](https://pbosetti.github.io/siglua/){target="_blank"}, a signal processing library for Lua: digital filters (Butterworth and others), running statistics and more. Its objects keep their state between calls, which suits `process` well. See [its documentation](https://pbosetti.github.io/siglua/){target="_blank"} for the full list of functions.
+
+## Examples
+
+**Magnitude of a vector.** Run it on `acc`; the result is a number, at `/<output topic>/value`:
+
+```lua
+accepts = "array"
+
+function process(a)
+  local s = 0
+  for i = 1, #a do s = s + a[i] ^ 2 end
+  return math.sqrt(s)
+end
+```
+
+**RMS over the last second.** At 100 Hz, a window of 100 samples. The script returns `nil` until the window is full:
+
+```lua
+accepts = "number"
+local n = 100            -- samples in the window
+local w = dash.window(n)
+
+function process(x, t)
+  w:push(t, x)
+  if not w:full() then return nil end
+  local s = 0
+  for _, v in ipairs(w:values()) do s = s + v * v end
+  return { rms = math.sqrt(s / n) }
+end
+```
+
+**Live spectrum.** The spectrum of the last 128 samples, computed every 16 samples. Plot `spectrum` in an *XY curve* view:
+
+```lua
+accepts = "number"
+local w = dash.window(128)
+
+function process(x, t)
+  w:push(t, x)
+  if not w:full() or w:count() % 16 ~= 0 then return nil end
+  local s = dash.fft(w:times(), w:values())
+  return { spectrum = { x = s.f, y = s.amp } }
+end
+```
+
+**Butterworth low-pass with `sig`.** A 4th-order filter at 5 Hz, for data sampled at 100 Hz. Plot `lp` and `raw` in the same *Time series*:
+
+```lua
+accepts = "number"
+local f = sig.butter{ fc = 5, fs = 100, order = 4 }   -- cut-off and sampling, Hz
+local stats = sig.stats()                              -- running statistics
+
+function process(x, t)
+  stats:push(x)
+  return { raw = x, lp = f:push(x), mean = stats:mean() }
+end
+```
+
+**Orientation of a pose.** Run it on a quaternion `[qw, qx, qy, qz]`, and print the yaw for a quick check in the Scripts tab:
+
+```lua
+accepts = "array"
+
+function process(q)
+  if #q ~= 4 then return nil end
+  local roll, pitch, yaw = dash.quat_to_euler(q)
+  print(string.format("yaw %.1f deg", yaw))
+  return { roll = roll, pitch = pitch, yaw = yaw }
+end
+```
+
+## The installed examples
+
+| Script | Run it on | Computes | View |
+|---|---|---|---|
+| `smooth.lua` | a number or an array | `lp`, the low-pass filtered value, and `d`, its time derivative | Time series |
+| `euler.lua` | a quaternion `[qw, qx, qy, qz]` or a pose `[x, y, z, qw, qx, qy, qz]` | `roll`, `pitch`, `yaw` in degrees; for a pose, also `pos` | Time series, XYZ |
+| `quaternion.lua` | `[roll, pitch, yaw]` in degrees | the quaternion `q`, and `pose` at the origin | XYZ, Time series |
+| `spectrogram.lua` | a number | `waterfall`: the last 64 spectra of 128 samples, as rows | Heatmap |
+| `fft_curve.lua` | a number | `spectrum`, as `{x, y}` | XY curve |
+| `autocorr.lua` | a number | `acf`, the autocorrelation against the lag in seconds, as `{x, y}` | XY curve |
+| `state_code.lua` | a string | `code`, the state as a number, and `seconds` spent in it | Time series, Histogram |
+
+The folder also holds a `README.md` that sums up the contract and the `dash` library.
+
+## When a script fails
+
+* A script that doesn't load (a syntax error, no `process` function, an unknown kind in `accepts`) shows *error* and the message, with file and line, in the Scripts tab. It isn't offered in the menu until it is fixed.
+* An error inside `process`, or a call running more than about a million Lua instructions (an endless loop, say), stops that run and shows the message under it. Tick it again to retry with a fresh state, or fix the file: saving restarts its runs.
+* Scripts run in the dashboard's drawing loop. Check the time per call in the Scripts tab: at 1000 messages per second, 100 µs per call takes a tenth of the time.
+
+# Layouts, session and export
+
+On exit, the dashboard saves the **session**: the views and their options, the docking, the timeline settings, the time and buffered fields, and the script runs (not the data). The next start restores it. The session lives in `mads-dashboard/session.json`, in the per-user config folder:
+
+* macOS: `~/Library/Application Support`;
+* Linux: `$XDG_CONFIG_HOME`, or `~/.config`;
+* Windows: `%APPDATA%`.
+
+**File → Save layout…** saves the same things to a JSON file of your choice. Load one with **File → Load layout…**, or at start with `--layout FILE`, to keep different setups for different experiments. **File → Reset saved settings…** deletes the session and the list of script folders, so the next start uses the defaults.
+
+**File → Export HDF5** saves the buffered data, the whole session or just the timeline window, derived `~` topics included. There is one group per keypath, with a `t` dataset (times in seconds) and a `value` dataset. For a permanent record of a whole experiment, use the [HDF5 logger](hdf5.qmd) agent instead.
+
+# Troubleshooting
+
+* **Connected by room, but the Sources tree stays empty.** Write `--room=NAME`, not `--room NAME` (see [Starting and connecting](#starting-and-connecting)).
+* **`failed` in the menu bar.** The error is shown next to it. Check the address, and that the broker is running.
+* **`dropped N (overload)` in the menu bar.** The dashboard can't keep up. Subscribe to fewer topics, or reduce the rate or size of the messages.
+* **Plots go empty after choosing a time field.** Choosing one clears that topic's data, so wait for new messages. If they stay empty, the field may not be a clock while other topics are (see [How the data are timed](#how-the-data-are-timed)): for a counter since boot, pick its unit under *Since boot*.
+* **A buffered field shows nothing, or odd values.** The source may have stopped sending chunks: a plain `[ax, ay, az]` marked as buffered is read as three samples of one value. Untick **Buffered**.
+* **Gaps in the data of a WiFi board.** If the board's own counter (`millis`) jumps across the gap, the board didn't publish during it. A typical cause is a sampling loop that waits while the WiFi link stalls. The fix is in the firmware: buffer the samples and publish them in chunks, then mark the fields as buffered.
+* **`No view for this kind of data` in the menu.** No view takes that kind of field (see [The Sources tree](#the-sources-tree)).
+* **A script is missing from the Run script menu.** Its `accepts` doesn't include the field's kind, or it has a load error (see the Scripts tab).

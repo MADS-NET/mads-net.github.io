@@ -300,8 +300,15 @@ The layout file is only a starting point. In the dashboard's *Sources* panel, ex
 ![A layout for `nesso/system`: the three temperatures over the last 100 s, and readouts of battery, WiFi signal, sent rate and screen state.](images/nesso_dashboard_system.png)
 
 ::: {.callout-important}
-## Batched data cannot be plotted directly
-At 400 Hz the `acc` and `gyr` fields of a message are arrays of samples, not single samples (see [What it publishes](#what-it-publishes)), and the dashboard cannot draw them as a time series. To watch the IMU in the dashboard, set a rate of 200 Hz or less. Keep 400 Hz for agents that unpack the batches, such as a logger or a custom plugin.
+## Plotting batched data
+At 400 Hz the `acc` and `gyr` fields of a message are batches of samples, not single samples (see [What it publishes](#what-it-publishes)). The dashboard plots them once you tell it so. In the *Sources* tree:
+
+1. right-click `acc` and tick **Buffered (chunks of samples)**, then do the same for `gyr`;
+2. right-click `millis` and choose **Use as time of *topic* ▸ milliseconds**, under *Since boot*.
+
+Each row of a batch then becomes a sample of its own, so `acc[0]`, `acc[1]` and `acc[2]` plot as usual, and the views, scripts and exports all see single samples. The samples of a batch are spread evenly back to the previous message, with the last one at the message's `millis`. Timing by `millis` keeps the board's own spacing and removes the WiFi jitter. Save the layout afterwards: the marks and the time field are saved with it. See [Buffered fields](dashboard.qmd#buffered-fields) in the dashboard guide for the details.
+
+Untick **Buffered** when you set a rate of 200 Hz or less again: a single `[x, y, z]` marked as buffered is read as three samples of one value. The dashboard doesn't use `seq` and `dt`, so a lost batch shows up as the next one spread over a longer interval. Marking needs a dashboard from December 2026 or later; with an older one, set a rate of 200 Hz or less to watch the IMU.
 :::
 
 # Adding your own inputs
