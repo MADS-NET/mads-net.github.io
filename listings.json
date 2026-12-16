@@ -2,6 +2,7 @@
   {
     "listing": "/guides.html",
     "items": [
+      "/guides/dashboard.html",
       "/guides/nesso_n1.html",
       "/guides/v3.html",
       "/guides/ipc_shm.html",

@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Paolo Bosetti">
+<meta name="dcterms.date" content="2026-12-16">
+
+<title>MADS Dashboard</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/cookie-consent/cookie-consent.js"></script>
+<link href="../site_libs/cookie-consent/cookie-consent.css" rel="stylesheet">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-47407c29e8f0cbb45854e90f85b31c93.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-29bebc711971320925fa0dba636024dd.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-47407c29e8f0cbb45854e90f85b31c93.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-62bd3e1c1a29cc34ff4cded26900f697.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-bae8d4656c115e6391bc19e11c0c4183.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-62bd3e1c1a29cc34ff4cded26900f697.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/quarto-contrib/bootstrap-icons-1.11.1/all.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-L37VBCVVQW"></script>
+
+<script type="text/plain" cookie-consent="tracking">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-L37VBCVVQW', { 'anonymize_ip': true});
+</script>
+
+<script type="text/javascript" charset="UTF-8">
+document.addEventListener('DOMContentLoaded', function () {
+cookieconsent.run({
+  "notice_banner_type":"simple",
+  "consent_type":"express",
+  "palette":"light",
+  "language":"en",
+  "page_load_consent_levels":["strictly-necessary"],
+  "notice_banner_reject_button_hide":false,
+  "preferences_center_close_button_hide":false,
+  "website_name":""
+  ,
+"language":"en"
+  });
+});
+</script> 
+  
+
+
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../images/logo_white.png" alt="" class="navbar-logo light-content">
+    <img src="../images/logo_white.png" alt="" class="navbar-logo dark-content">
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-introduction" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Introduction</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-introduction">    
+        <li>
+    <a class="dropdown-item" href="../start.html">
+ <span class="dropdown-text">Start here</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../why.html">
+ <span class="dropdown-text">Why MADS?</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../interfaces.html">
+ <span class="dropdown-text">Interfaces</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../who_is_using.html">
+ <span class="dropdown-text">Use cases</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../flyer.pdf">
+ <span class="dropdown-text">Flyer</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../manual"> 
+<span class="menu-text">Documentation</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-commands" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Commands</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-commands">    
+        <li>
+    <a class="dropdown-item" href="../manual/mads.html">
+ <span class="dropdown-text">mads command</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/broker.html">
+ <span class="dropdown-text">Broker</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/plugin.html">
+ <span class="dropdown-text">Plugin</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/source-filter-sink.html">
+ <span class="dropdown-text">Source / Filter / Sink</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/logger.html">
+ <span class="dropdown-text">Logger</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/feedback-perf_assess.html">
+ <span class="dropdown-text">Feedback / Perf Assess</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/inspect_plugin.html">
+ <span class="dropdown-text">Inspect Plugin</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/federate.html">
+ <span class="dropdown-text">Federate</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/fsm.html">
+ <span class="dropdown-text">FSM</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/package.html">
+ <span class="dropdown-text">Package</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/dealer-worker.html">
+ <span class="dropdown-text">Dealer / Worker</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/rust-loaders.html">
+ <span class="dropdown-text">Rust Loaders</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-concepts" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Concepts</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-concepts">    
+        <li>
+    <a class="dropdown-item" href="../manual/network-discovery.html">
+ <span class="dropdown-text">Network discovery</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/message-routing.html">
+ <span class="dropdown-text">Message routing and topics</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/plugins-extensions.html">
+ <span class="dropdown-text">Plugins and extensions</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/timing-scheduling.html">
+ <span class="dropdown-text">Timing and scheduling</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/message-queues.html">
+ <span class="dropdown-text">Message queues</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/databases-storage.html">
+ <span class="dropdown-text">Databases and data storage</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../manual/cryptography-security.html">
+ <span class="dropdown-text">Cryptography and security</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../guides/shared-memory.html">
+ <span class="dropdown-text">Local transport and shared memory</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../guides.html"> 
+<span class="menu-text">Guides</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-presentations" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Presentations</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-presentations">    
+        <li>
+    <a class="dropdown-item" href="../presentations/intro.html">
+ <span class="dropdown-text"><img src="../images/logo.svg" style="height: 0.9em; vertical-align: -0.125em; margin: 0; padding: 0; filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.2));"> Intro</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../presentations/gorini.html">
+ <span class="dropdown-text">Scuola Gorini 2026</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://git.new/MADS"> 
+<span class="menu-text"><i class="bi-cloud-arrow-down-fill " style="" role="img" aria-hidden="true"></i> Get MADS</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html"> 
+<span class="menu-text"><i class="bi-question-circle-fill " style="" role="img" aria-hidden="true"></i> About</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-bi-github" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+      <i class="bi bi-github" role="img">
+</i> 
+ <span class="menu-text"></span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-bi-github">    
+        <li>
+    <a class="dropdown-item" href="https://github.com/pbosetti/mads">
+ <span class="dropdown-text">Source Code</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://github.com/pbosetti/MADS/issues">
+ <span class="dropdown-text">Issues</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://github.com/MADS-Net">
+ <span class="dropdown-text">Plugins</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <div id="quarto-announcement" data-announcement-id="bac4023a3167daaad50509f0325463c0" class="alert alert-warning hidden"><div class="quarto-announcement-content">
+<p>Don’t miss the new <span style="font-weight:bold">MADSCode extension</span> for Visual Studio Code! <a href="https://marketplace.visualstudio.com/items?itemName=MADS-Net.madscode">Learn more <i class="bi-link " style="" role="img" aria-hidden="true"></i></a></p>
+</div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#what-the-dashboard-is" id="toc-what-the-dashboard-is" class="nav-link active" data-scroll-target="#what-the-dashboard-is">What the dashboard is</a></li>
+  <li><a href="#starting-and-connecting" id="toc-starting-and-connecting" class="nav-link" data-scroll-target="#starting-and-connecting">Starting and connecting</a></li>
+  <li><a href="#building-a-layout" id="toc-building-a-layout" class="nav-link" data-scroll-target="#building-a-layout">Building a layout</a>
+  <ul class="collapse">
+  <li><a href="#the-sources-tree" id="toc-the-sources-tree" class="nav-link" data-scroll-target="#the-sources-tree">The Sources tree</a></li>
+  <li><a href="#views" id="toc-views" class="nav-link" data-scroll-target="#views">Views</a></li>
+  <li><a href="#the-timeline" id="toc-the-timeline" class="nav-link" data-scroll-target="#the-timeline">The Timeline</a></li>
+  </ul></li>
+  <li><a href="#how-the-data-are-timed" id="toc-how-the-data-are-timed" class="nav-link" data-scroll-target="#how-the-data-are-timed">How the data are timed</a>
+  <ul class="collapse">
+  <li><a href="#buffered-fields" id="toc-buffered-fields" class="nav-link" data-scroll-target="#buffered-fields">Buffered fields</a></li>
+  </ul></li>
+  <li><a href="#scripts" id="toc-scripts" class="nav-link" data-scroll-target="#scripts">Scripts</a>
+  <ul class="collapse">
+  <li><a href="#running-a-script" id="toc-running-a-script" class="nav-link" data-scroll-target="#running-a-script">Running a script</a></li>
+  <li><a href="#script-folders" id="toc-script-folders" class="nav-link" data-scroll-target="#script-folders">Script folders</a></li>
+  <li><a href="#the-script-contract" id="toc-the-script-contract" class="nav-link" data-scroll-target="#the-script-contract">The script contract</a></li>
+  <li><a href="#what-a-script-can-use" id="toc-what-a-script-can-use" class="nav-link" data-scroll-target="#what-a-script-can-use">What a script can use</a>
+  <ul class="collapse">
+  <li><a href="#the-dash-library" id="toc-the-dash-library" class="nav-link" data-scroll-target="#the-dash-library">The <code>dash</code> library</a></li>
+  <li><a href="#the-sig-library" id="toc-the-sig-library" class="nav-link" data-scroll-target="#the-sig-library">The <code>sig</code> library</a></li>
+  </ul></li>
+  <li><a href="#examples" id="toc-examples" class="nav-link" data-scroll-target="#examples">Examples</a></li>
+  <li><a href="#the-installed-examples" id="toc-the-installed-examples" class="nav-link" data-scroll-target="#the-installed-examples">The installed examples</a></li>
+  <li><a href="#when-a-script-fails" id="toc-when-a-script-fails" class="nav-link" data-scroll-target="#when-a-script-fails">When a script fails</a></li>
+  </ul></li>
+  <li><a href="#layouts-session-and-export" id="toc-layouts-session-and-export" class="nav-link" data-scroll-target="#layouts-session-and-export">Layouts, session and export</a></li>
+  <li><a href="#troubleshooting" id="toc-troubleshooting" class="nav-link" data-scroll-target="#troubleshooting">Troubleshooting</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">MADS Dashboard</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">v3</div>
+    <div class="quarto-category">dashboard</div>
+    <div class="quarto-category">gui</div>
+    <div class="quarto-category">visualization</div>
+    <div class="quarto-category">lua</div>
+    <div class="quarto-category">scripts</div>
+    <div class="quarto-category">intermediate</div>
+  </div>
+  </div>
+
+
+<div class="quarto-title-meta-author">
+  <div class="quarto-title-meta-heading">Author</div>
+  <div class="quarto-title-meta-heading">Affiliation</div>
+  
+    <div class="quarto-title-meta-contents">
+    <p class="author">Paolo Bosetti </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            University of Trento
+          </p>
+      </div>
+  </div>
+
+<div class="quarto-title-meta">
+
+      
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 16, 2026</p>
+    </div>
+  </div>
+  
+    <div>
+    <div class="quarto-title-meta-heading">Modified</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">December 16, 2026</p>
+    </div>
+  </div>
+    
+  </div>
+  
+<div>
+  <div class="abstract">
+    <div class="block-title">Abstract</div>
+    <p><code>mads dashboard</code> is a desktop app that plots live data from a MADS network. It connects to a broker, receives the messages published by the agents, and shows any of their fields in views you arrange on screen: time series, readouts, XY and 3D trajectories, histograms, spectra, box plots and heat maps. This guide covers starting and connecting it, building a layout, how it times the data (including boards with no clock and sources that publish chunks of samples), saving layouts and exporting to HDF5, and writing small Lua scripts that compute derived data, such as filters, spectra or Euler angles, that you plot like any other field.</p>
+  </div>
+</div>
+
+
+</header>
+
+
+<section id="what-the-dashboard-is" class="level1">
+<h1>What the dashboard is</h1>
+<p>The dashboard is a MADS <strong>sink</strong>: it subscribes to topics and never publishes anything, so you can start and stop it at any time without disturbing the agents. Everything you see is built from the JSON messages as they arrive. You don’t declare the data in advance: the dashboard lists every field it receives, and you pick the ones to plot.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/v3_dashboard.png" class="img-fluid figure-img"></p>
+<figcaption>The dashboard plotting live data. The <em>Sources</em> tree is on the left, the views in the middle, the <em>Timeline</em> at the bottom.</figcaption>
+</figure>
+</div>
+<p>The window has four areas:</p>
+<ul>
+<li>the <strong>menu bar</strong>, with the <em>File</em> menu, the connection state, the message rate, the memory used by the buffered data and the frame rate;</li>
+<li><strong>Sources</strong> (left): a tree of every field received so far, with its latest value; the <strong>Scripts</strong> tab next to it holds the Lua scripts (see <a href="#scripts">Scripts</a>);</li>
+<li><strong>Views</strong> (centre): the plots, each in its own window, which you can drag, dock and tab;</li>
+<li>the <strong>Timeline</strong> (bottom): pause, the time window, the buffer length and a scrub slider.</li>
+</ul>
+<p>The dashboard comes with the standard MADS installers, as part of the GUI apps.</p>
+</section>
+<section id="starting-and-connecting" class="level1">
+<h1>Starting and connecting</h1>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mads</span> dashboard <span class="pp">[</span><span class="ss">options</span><span class="pp">]</span> [topic ...]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Windows specific note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>As for any other MADS command, on Windows you have to type <code>mads-dashboard</code> (note the hyphen!).</p>
+</div>
+</div>
+<p>The dashboard finds its broker like any other agent:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mads</span> dashboard <span class="at">-s</span> tcp://192.168.1.10:9092   <span class="co"># by the broker's settings address</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">mads</span> dashboard <span class="at">--room</span><span class="op">=</span>mads                  <span class="co"># by room discovery</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">mads</span> dashboard <span class="at">-r</span>                           <span class="co"># room discovery, room "mads"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <code>topic</code> arguments are subscription filters, and MQTT-style wildcards are allowed. Without them, the <code>[dashboard]</code> section of <code>mads.ini</code> decides, and if there’s no such section the dashboard subscribes to <strong>all</strong> topics. That is usually what you want.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Write the room as <code>--room=NAME</code>, in one word. In <code>--room NAME</code>, the name is read as a topic filter, so nothing is received.</p>
+</div>
+</div>
+<p>By default the command returns at once and the GUI runs <strong>detached</strong> from the terminal, with its output discarded. The dashboard-specific options are:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>--verbose</code></td>
+<td>Run in the foreground, with output on the terminal, so Ctrl+C quits. Use it when another program starts the dashboard and should follow it, such as <a href="../guides/director.html"><code>mads director</code></a>.</td>
+</tr>
+<tr class="even">
+<td><code>--layout FILE</code></td>
+<td>Open this layout instead of the last session (see <a href="#layouts-session-and-export">Layouts, session and export</a>).</td>
+</tr>
+<tr class="odd">
+<td><code>--stats</code></td>
+<td>Print performance statistics every second (frame rate, message rate, end-to-end lag, dropped messages). Implies <code>--verbose</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>The usual agent options are also accepted, including <code>--crypto</code> and the key options for a broker started with CURVE encryption, and <code>--transport</code>. To change the broker while the dashboard runs, use <strong>File → Connect…</strong>, which has the same choices as the command line.</p>
+</section>
+<section id="building-a-layout" class="level1">
+<h1>Building a layout</h1>
+<section id="the-sources-tree" class="level2">
+<h2 class="anchored" data-anchor-id="the-sources-tree">The Sources tree</h2>
+<p>Every value received has a <strong>keypath</strong>: a <code>/</code>, the topic, then one <code>/key</code> for each level of nesting, and <code>[i]</code> for each array index. A message published on topic <code>imu</code> like this one:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">"acc"</span><span class="fu">:</span> <span class="ot">[</span><span class="fl">0.01</span><span class="ot">,</span> <span class="fl">-0.02</span><span class="ot">,</span> <span class="fl">0.99</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">"temp"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"cpu"</span><span class="fu">:</span> <span class="fl">41.5</span> <span class="fu">},</span> <span class="dt">"state"</span><span class="fu">:</span> <span class="st">"run"</span> <span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>gives the keypaths <code>/imu/acc</code>, <code>/imu/acc[0]</code>, <code>/imu/acc[1]</code>, <code>/imu/acc[2]</code>, <code>/imu/temp/cpu</code> and <code>/imu/state</code>. Numeric arrays of up to 16 elements also get one keypath per element, so you can plot a single component. The tree groups keypaths by their parts; hover over a field to see its full keypath and its last value.</p>
+<p>The first value of a field sets its <strong>kind</strong>, which decides the views it can go into:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Kind</th>
+<th>Example</th>
+<th>Views</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Number</td>
+<td><code>temp/cpu</code></td>
+<td>Time series, Readout, XY, XYZ, Histogram, Spectrum, Boxplot</td>
+</tr>
+<tr class="even">
+<td>Bool</td>
+<td><code>alarm</code></td>
+<td>Time series, Readout</td>
+</tr>
+<tr class="odd">
+<td>String</td>
+<td><code>state</code></td>
+<td>Time series (as labelled event lines), Readout</td>
+</tr>
+<tr class="even">
+<td>Array</td>
+<td><code>acc</code> (a list of numbers)</td>
+<td>Readout, XY, XYZ, XY curve</td>
+</tr>
+<tr class="odd">
+<td>Matrix</td>
+<td><code>map</code> (rows of numbers, all the same length)</td>
+<td>Heatmap</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="views" class="level2">
+<h2 class="anchored" data-anchor-id="views">Views</h2>
+<p><strong>Right-click a field</strong> and choose <strong>New <em>type</em> view</strong>: the menu lists only the view types that accept its kind. To put more fields in the same plot, right-click them and choose <strong>Add to <em>view</em></strong>. Each view has a <em>Sources</em> menu, to remove a field, and an <em>Options</em> menu.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>View</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Time series</strong></td>
+<td>Lines against time. Strings are drawn as vertical lines labelled with each new value. Option: a cursor that reads out the values, with a <em>Copy</em> button.</td>
+</tr>
+<tr class="even">
+<td><strong>Readout</strong></td>
+<td>A table of the latest values, in a large font, and their age.</td>
+</tr>
+<tr class="odd">
+<td><strong>XY</strong></td>
+<td>Traces of one value against another. An array of 2 or more elements is X and Y by itself; two numbers make one trace.</td>
+</tr>
+<tr class="even">
+<td><strong>XYZ</strong></td>
+<td>The same in 3D, with equal scales. A 7-element pose <code>[x, y, z, qw, qx, qy, qz]</code> also gets its body axes drawn.</td>
+</tr>
+<tr class="odd">
+<td><strong>XY curve</strong></td>
+<td>One curve from two arrays of equal length, such as <code>{"x": [...], "y": [...]}</code>. Right-click the parent node (<code>xy</code>) to create it.</td>
+</tr>
+<tr class="even">
+<td><strong>Histogram</strong></td>
+<td>The distribution of values over the time window.</td>
+</tr>
+<tr class="odd">
+<td><strong>Spectrum</strong></td>
+<td>The amplitude spectrum (FFT) over the time window, in Hz.</td>
+</tr>
+<tr class="even">
+<td><strong>Boxplot</strong></td>
+<td>One box per field over the time window.</td>
+</tr>
+<tr class="odd">
+<td><strong>Heatmap</strong></td>
+<td>The latest matrix, with a colour bar.</td>
+</tr>
+</tbody>
+</table>
+<p>Plots scale themselves as the data grow. Drag, zoom or scroll to set the axes by hand, and <strong>double-click</strong> to go back to autoscale.</p>
+</section>
+<section id="the-timeline" class="level2">
+<h2 class="anchored" data-anchor-id="the-timeline">The Timeline</h2>
+<p>All the views follow one timeline:</p>
+<ul>
+<li><strong>Pause</strong> (the button, or the space bar) freezes the display; data keep arriving and are buffered. While paused, the <strong>scrub</strong> slider moves through the buffered data, and every view follows it.</li>
+<li><strong>window</strong> is the span every view shows or uses: the length of a time series, and the input of histograms, spectra and box plots.</li>
+<li><strong>buffer</strong> is how much history is kept, in seconds (600 by default, <code>0</code> for unlimited). The memory used is shown in the menu bar.</li>
+</ul>
+</section>
+</section>
+<section id="how-the-data-are-timed" class="level1">
+<h1>How the data are timed</h1>
+<p>The samples of a topic are timed by its MADS <code>timecode</code> by default, and by the time of reception when there’s no timecode. All times are UTC, and the time axes show clock time.</p>
+<p>A topic can be timed by one of its own fields instead: right-click it and choose <strong>Use as time of <em>topic</em></strong>. This is useful for data replayed from a file, or for a sender that stamps its readings itself.</p>
+<ul>
+<li>A <code>$date</code> field (an ISO 8601 string, or milliseconds since the epoch) is used as it is.</li>
+<li>For a number, a submenu picks its unit: seconds, milliseconds or microseconds.</li>
+<li><strong>Since boot</strong>: for a board with no wall clock that publishes a counter from its start, such as Arduino <code>millis()</code>, pick the unit under <em>Since boot</em>. The dashboard aligns the counter to the time of reception. Samples keep the board’s own spacing, free of network jitter, and show as clock time next to the other topics.</li>
+</ul>
+<p>The field that times a topic is greyed in the tree and marked <code>(time scale)</code>. Choosing a time field clears that topic’s data, as the old and new times can’t be compared. To go back, right-click the topic name and choose <strong>Use MADS timecode as time</strong>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A numeric time field that is not counted since boot and is not epoch-like, for example a simulation time starting from 0, is shown as plain seconds. All topics share one timeline that follows the newest time. So while clock-timed topics are running, such a topic is out of view: pause and scrub to find it.</p>
+</div>
+</div>
+<section id="buffered-fields" class="level2">
+<h2 class="anchored" data-anchor-id="buffered-fields">Buffered fields</h2>
+<p>Fast sources often sample at a high rate and publish a <strong>chunk of samples</strong> per message: <code>"acc": [[0.01, -0.02, 0.99], [0.02, -0.01, 0.98], ...]</code>, one row per reading, instead of one <code>[ax, ay, az]</code> per message. The dashboard can’t tell such a chunk from a matrix meant for a heatmap, so you tell it: right-click the field and tick <strong>Buffered (chunks of samples)</strong>.</p>
+<p>Each element of a buffered field then becomes a sample of its own. A chunk of numbers becomes a number field, and a chunk of arrays becomes an array field, with its <code>[i]</code> elements. Every view, script and export sees single samples, and chunks can vary in size. As for the timing:</p>
+<ul>
+<li>the chunk’s time is taken as the time of its <strong>last</strong> sample, and the samples are spread evenly back to the previous chunk;</li>
+<li>if the topic is timed by an <strong>array</strong> field with one time per sample, those times are used instead;</li>
+<li>the first chunk after marking is dropped, as the time since the previous one is not known yet.</li>
+</ul>
+<p>For a board such as the <a href="../guides/nesso_n1.html">Arduino Nesso N1</a>, which publishes its IMU in chunks at high rates and carries a <code>millis</code> counter, mark <code>acc</code> and <code>gyr</code> as buffered and use <code>millis</code> as <em>milliseconds since boot</em>.</p>
+<p>Buffered marks and time fields are saved with the layout.</p>
+</section>
+</section>
+<section id="scripts" class="level1">
+<h1>Scripts</h1>
+<p>A script is a small <a href="https://www.lua.org/manual/5.4/" target="_blank">Lua 5.4</a> file that computes new data from <strong>one field</strong>: a filtered signal, Euler angles from a quaternion, a spectrum, a running statistic. You run a script on a field from the Sources tree, much as you open a view on it. Its results appear in the Sources tree as a <strong>derived topic</strong>, whose name starts with <code>~</code>, and every view can plot them. Derived topics are saved in HDF5 exports too. Nothing is sent to the broker.</p>
+<p>The same script can run on several fields at once: each run has its own output topic and its own state. Scripts are for quick, light processing inside the dashboard. For heavy work (NumPy, machine learning) or results that other agents need, write a MADS <a href="../guides/plugins.html">filter</a> instead, and plot the topic it publishes.</p>
+<section id="running-a-script" class="level2">
+<h2 class="anchored" data-anchor-id="running-a-script">Running a script</h2>
+<ol type="1">
+<li>Right-click a field in the Sources tree and choose <strong>Run script ▸ <em>script</em></strong>. The menu lists only the scripts that accept the field’s kind.</li>
+<li>The submenu shows the <strong>output topic</strong>, <code>~&lt;script&gt;:&lt;topic&gt;.&lt;field&gt;</code> by default (for example <code>~smooth:imu.acc</code>). Edit it if you like, then click <strong>Run</strong> or press Enter.</li>
+<li>The run starts at once, and its topic appears in the Sources tree.</li>
+</ol>
+<p>The <strong>Scripts</strong> tab lists the script folders, the scripts in each, and the runs of each script, with:</p>
+<ul>
+<li>a checkbox to pause and resume the run (resuming restarts its state);</li>
+<li>the number of calls and the mean time per call;</li>
+<li>the last line the script printed, if any;</li>
+<li><strong>×</strong> to stop and remove the run, with its topic and data. Right-clicking the <code>~</code> topic in Sources and choosing <strong>Remove</strong> does the same.</li>
+</ul>
+<p>Runs are saved with the session and in layout files. Derived <code>~</code> topics can’t be the input of a script, so scripts can’t feed each other in a loop.</p>
+</section>
+<section id="script-folders" class="level2">
+<h2 class="anchored" data-anchor-id="script-folders">Script folders</h2>
+<p>The first folder in the list is always <code>$(mads -p)/share/mads-dashboard/scripts</code>, where the examples are installed; it can’t be removed. <strong>Add folder…</strong> adds your own; right-click a folder to open it in the file manager or remove it from the list.</p>
+<p>Edit the scripts in any editor: the dashboard reloads a file about a second after it is saved, and restarts its runs. A script’s name is its file name without <code>.lua</code>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Installing MADS again overwrites the examples. To change one, copy it to a folder of your own and rename it.</p>
+</div>
+</div>
+</section>
+<section id="the-script-contract" class="level2">
+<h2 class="anchored" data-anchor-id="the-script-contract">The script contract</h2>
+<p>A script defines a <code>process</code> function and, optionally, the kinds of data it accepts:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode lua code-with-copy"><code class="sourceCode lua"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Low-pass filter of a number</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="va">accepts</span> <span class="op">=</span> <span class="st">"number"</span>          <span class="co">-- optional: the kinds of data the script takes</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">alpha</span><span class="op">,</span> <span class="va">lp</span> <span class="op">=</span> <span class="dv">0.1</span><span class="op">,</span> <span class="kw">nil</span>  <span class="co">-- outside process(): kept between calls</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> process<span class="op">(</span><span class="va">x</span><span class="op">,</span> <span class="va">t</span><span class="op">)</span>      <span class="co">-- x: the field's value; t: its time (seconds)</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="va">lp</span> <span class="op">=</span> <span class="va">lp</span> <span class="kw">and</span> <span class="va">lp</span> <span class="op">+</span> <span class="va">alpha</span> <span class="op">*</span> <span class="op">(</span><span class="va">x</span> <span class="op">-</span> <span class="va">lp</span><span class="op">)</span> <span class="kw">or</span> <span class="va">x</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="op">{</span> <span class="va">lp</span> <span class="op">=</span> <span class="va">lp</span><span class="op">,</span> <span class="va">raw</span> <span class="op">=</span> <span class="va">x</span> <span class="op">}</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong><code>process(x, t)</code></strong> (required) is called for every message that has the field. For a <a href="#buffered-fields">buffered field</a>, it is called once per sample, each with its own <code>t</code>.
+<ul>
+<li><code>x</code> is the field’s value: a number, a boolean, a string, an array of numbers, or a matrix (an array of rows). Lua arrays are 1-based: <code>x[1]</code> is the element the Sources tree calls <code>[0]</code>.</li>
+<li><code>t</code> is the sample time in seconds, as described in <a href="#how-the-data-are-timed">How the data are timed</a>: UTC seconds since the epoch for clock-timed topics.</li>
+</ul></li>
+<li><strong><code>accepts</code></strong> (optional) is a kind, or a list of kinds: <code>"number"</code>, <code>"bool"</code>, <code>"string"</code>, <code>"array"</code>, <code>"matrix"</code>. Without it, the script is offered on every field.</li>
+<li><strong>State</strong>: variables outside <code>process</code> keep their values between calls, so a script can hold filter states, counters and buffers. Each run has its own copy.</li>
+<li><strong>Settings</strong>, such as a filter constant or a window length, go at the top of the script.</li>
+</ul>
+<p>What <code>process</code> returns becomes one message of the output topic, at time <code>t</code>, so it lines up with its input on the timeline:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><code>process</code> returns</th>
+<th>You get</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>a table with named fields</td>
+<td>one keypath per field: <code>/~smooth:imu.acc/lp</code>, …</td>
+</tr>
+<tr class="even">
+<td>a number, boolean, string or array</td>
+<td>the keypath <code>/&lt;output topic&gt;/value</code></td>
+</tr>
+<tr class="odd">
+<td><code>nil</code></td>
+<td>nothing: use it to decimate, or to emit only now and then</td>
+</tr>
+</tbody>
+</table>
+<p>The kind of each result decides which views accept it, as for any other field. Two shapes are worth knowing: <code>{ x = {...}, y = {...} }</code>, two arrays of equal length, goes into an <strong>XY curve</strong> view (for example a spectrum, frequency against amplitude), and an array of equal-length arrays is a matrix for a <strong>Heatmap</strong> (for example a waterfall of spectra).</p>
+</section>
+<section id="what-a-script-can-use" class="level2">
+<h2 class="anchored" data-anchor-id="what-a-script-can-use">What a script can use</h2>
+<p>Scripts run in a sandbox:</p>
+<ul>
+<li><strong>available</strong>: the Lua base functions, <code>math</code>, <code>string</code>, <code>table</code>, <code>os.clock</code> and <code>os.time</code>, plus the <code>dash</code> and <code>sig</code> libraries below;</li>
+<li><strong>not available</strong>: files (<code>io</code>, <code>dofile</code>), processes (<code>os.execute</code>) and modules (<code>require</code>).</li>
+</ul>
+<p><code>print(...)</code> doesn’t go to a terminal, as the dashboard usually runs detached. Its <strong>last line</strong> is shown under the run in the Scripts tab instead, which is handy for debugging.</p>
+<section id="the-dash-library" class="level3">
+<h3 class="anchored" data-anchor-id="the-dash-library">The <code>dash</code> library</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>dash.fft(t, v)</code></td>
+<td>The amplitude spectrum of samples <code>v</code> taken at times <code>t</code>, computed as in the Spectrum view: <code>{ f = {...}, amp = {...} }</code> (frequency in Hz, amplitude).</td>
+</tr>
+<tr class="even">
+<td><code>dash.acf(t, v [, maxlag])</code></td>
+<td>The normalised autocorrelation of <code>v</code> (1 at lag 0) for lags 0 to <code>maxlag</code> samples (default: half the samples): <code>{ lag = {...}, r = {...} }</code>, with <code>lag</code> in seconds. <code>nil</code> if <code>v</code> has fewer than 2 samples or is constant.</td>
+</tr>
+<tr class="odd">
+<td><code>dash.window(n)</code></td>
+<td>A window of the last <code>n</code> samples, see below.</td>
+</tr>
+<tr class="even">
+<td><code>dash.quat_to_euler(q)</code></td>
+<td><code>roll, pitch, yaw</code> in degrees (three values) from the quaternion <code>q = {qw, qx, qy, qz}</code>, normalised first. Yaw about z, then pitch about y, then roll about x.</td>
+</tr>
+<tr class="odd">
+<td><code>dash.euler_to_quat(roll, pitch, yaw)</code></td>
+<td>The inverse: the unit quaternion <code>{qw, qx, qy, qz}</code> from angles in degrees.</td>
+</tr>
+<tr class="even">
+<td><code>dash.parse_iso_date(s)</code></td>
+<td>The ISO 8601 date-time <code>s</code> (<code>2024-06-01T12:34:56.789Z</code>, with an offset, or with no zone for UTC) as UTC seconds since the epoch, or <code>nil</code>. A script run on a <code>$date</code> field gets the string.</td>
+</tr>
+</tbody>
+</table>
+<p>For <code>dash.fft</code> and <code>dash.acf</code>, <code>t</code> and <code>v</code> must be arrays of numbers of equal length.</p>
+<p><code>dash.window(n)</code> returns a ring buffer of <code>(time, value)</code> pairs, for computations over recent data. When it is full, adding a sample drops the oldest:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>w:push(t, v)</code></td>
+<td>Adds a sample. <code>v</code> can be anything, such as a number or a whole array.</td>
+</tr>
+<tr class="even">
+<td><code>w:full()</code></td>
+<td><code>true</code> once it holds <code>n</code> samples.</td>
+</tr>
+<tr class="odd">
+<td><code>w:size()</code>, <code>#w</code></td>
+<td>How many samples it holds.</td>
+</tr>
+<tr class="even">
+<td><code>w:count()</code></td>
+<td>How many samples were ever pushed: use it to act every <em>k</em> samples.</td>
+</tr>
+<tr class="odd">
+<td><code>w:times()</code>, <code>w:values()</code></td>
+<td>The times and the values, as arrays, oldest first.</td>
+</tr>
+<tr class="even">
+<td><code>w:clear()</code></td>
+<td>Empties it.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="the-sig-library" class="level3">
+<h3 class="anchored" data-anchor-id="the-sig-library">The <code>sig</code> library</h3>
+<p>The global <code>sig</code> is <a href="https://pbosetti.github.io/siglua/" target="_blank"><strong>siglua</strong></a>, a signal processing library for Lua: digital filters (Butterworth and others), running statistics and more. Its objects keep their state between calls, which suits <code>process</code> well. See <a href="https://pbosetti.github.io/siglua/" target="_blank">its documentation</a> for the full list of functions.</p>
+</section>
+</section>
+<section id="examples" class="level2">
+<h2 class="anchored" data-anchor-id="examples">Examples</h2>
+<p><strong>Magnitude of a vector.</strong> Run it on <code>acc</code>; the result is a number, at <code>/&lt;output topic&gt;/value</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode lua code-with-copy"><code class="sourceCode lua"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="va">accepts</span> <span class="op">=</span> <span class="st">"array"</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> process<span class="op">(</span><span class="va">a</span><span class="op">)</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">local</span> <span class="va">s</span> <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> <span class="va">i</span> <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> <span class="op">#</span><span class="va">a</span> <span class="cf">do</span> <span class="va">s</span> <span class="op">=</span> <span class="va">s</span> <span class="op">+</span> <span class="va">a</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">^</span> <span class="dv">2</span> <span class="cf">end</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">math.sqrt</span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>RMS over the last second.</strong> At 100 Hz, a window of 100 samples. The script returns <code>nil</code> until the window is full:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode lua code-with-copy"><code class="sourceCode lua"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="va">accepts</span> <span class="op">=</span> <span class="st">"number"</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">n</span> <span class="op">=</span> <span class="dv">100</span>            <span class="co">-- samples in the window</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">w</span> <span class="op">=</span> <span class="va">dash</span><span class="op">.</span>window<span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> process<span class="op">(</span><span class="va">x</span><span class="op">,</span> <span class="va">t</span><span class="op">)</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="va">w</span><span class="op">:</span>push<span class="op">(</span><span class="va">t</span><span class="op">,</span> <span class="va">x</span><span class="op">)</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="kw">not</span> <span class="va">w</span><span class="op">:</span>full<span class="op">()</span> <span class="cf">then</span> <span class="cf">return</span> <span class="kw">nil</span> <span class="cf">end</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="kw">local</span> <span class="va">s</span> <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> <span class="cn">_</span><span class="op">,</span> <span class="va">v</span> <span class="kw">in</span> <span class="fu">ipairs</span><span class="op">(</span><span class="va">w</span><span class="op">:</span>values<span class="op">())</span> <span class="cf">do</span> <span class="va">s</span> <span class="op">=</span> <span class="va">s</span> <span class="op">+</span> <span class="va">v</span> <span class="op">*</span> <span class="va">v</span> <span class="cf">end</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="op">{</span> <span class="va">rms</span> <span class="op">=</span> <span class="fu">math.sqrt</span><span class="op">(</span><span class="va">s</span> <span class="op">/</span> <span class="va">n</span><span class="op">)</span> <span class="op">}</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Live spectrum.</strong> The spectrum of the last 128 samples, computed every 16 samples. Plot <code>spectrum</code> in an <em>XY curve</em> view:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode lua code-with-copy"><code class="sourceCode lua"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="va">accepts</span> <span class="op">=</span> <span class="st">"number"</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">w</span> <span class="op">=</span> <span class="va">dash</span><span class="op">.</span>window<span class="op">(</span><span class="dv">128</span><span class="op">)</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> process<span class="op">(</span><span class="va">x</span><span class="op">,</span> <span class="va">t</span><span class="op">)</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="va">w</span><span class="op">:</span>push<span class="op">(</span><span class="va">t</span><span class="op">,</span> <span class="va">x</span><span class="op">)</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="kw">not</span> <span class="va">w</span><span class="op">:</span>full<span class="op">()</span> <span class="kw">or</span> <span class="va">w</span><span class="op">:</span>count<span class="op">()</span> <span class="op">%</span> <span class="dv">16</span> <span class="op">~=</span> <span class="dv">0</span> <span class="cf">then</span> <span class="cf">return</span> <span class="kw">nil</span> <span class="cf">end</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">local</span> <span class="va">s</span> <span class="op">=</span> <span class="va">dash</span><span class="op">.</span>fft<span class="op">(</span><span class="va">w</span><span class="op">:</span>times<span class="op">(),</span> <span class="va">w</span><span class="op">:</span>values<span class="op">())</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="op">{</span> <span class="va">spectrum</span> <span class="op">=</span> <span class="op">{</span> <span class="va">x</span> <span class="op">=</span> <span class="va">s</span><span class="op">.</span><span class="va">f</span><span class="op">,</span> <span class="va">y</span> <span class="op">=</span> <span class="va">s</span><span class="op">.</span><span class="va">amp</span> <span class="op">}</span> <span class="op">}</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Butterworth low-pass with <code>sig</code>.</strong> A 4th-order filter at 5 Hz, for data sampled at 100 Hz. Plot <code>lp</code> and <code>raw</code> in the same <em>Time series</em>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode lua code-with-copy"><code class="sourceCode lua"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="va">accepts</span> <span class="op">=</span> <span class="st">"number"</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">f</span> <span class="op">=</span> <span class="va">sig</span><span class="op">.</span>butter<span class="op">{</span> <span class="va">fc</span> <span class="op">=</span> <span class="dv">5</span><span class="op">,</span> <span class="va">fs</span> <span class="op">=</span> <span class="dv">100</span><span class="op">,</span> <span class="va">order</span> <span class="op">=</span> <span class="dv">4</span> <span class="op">}</span>   <span class="co">-- cut-off and sampling, Hz</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">stats</span> <span class="op">=</span> <span class="va">sig</span><span class="op">.</span>stats<span class="op">()</span>                              <span class="co">-- running statistics</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> process<span class="op">(</span><span class="va">x</span><span class="op">,</span> <span class="va">t</span><span class="op">)</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="va">stats</span><span class="op">:</span>push<span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="op">{</span> <span class="va">raw</span> <span class="op">=</span> <span class="va">x</span><span class="op">,</span> <span class="va">lp</span> <span class="op">=</span> <span class="va">f</span><span class="op">:</span>push<span class="op">(</span><span class="va">x</span><span class="op">),</span> <span class="va">mean</span> <span class="op">=</span> <span class="va">stats</span><span class="op">:</span>mean<span class="op">()</span> <span class="op">}</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Orientation of a pose.</strong> Run it on a quaternion <code>[qw, qx, qy, qz]</code>, and print the yaw for a quick check in the Scripts tab:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode lua code-with-copy"><code class="sourceCode lua"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="va">accepts</span> <span class="op">=</span> <span class="st">"array"</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> process<span class="op">(</span><span class="va">q</span><span class="op">)</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="op">#</span><span class="va">q</span> <span class="op">~=</span> <span class="dv">4</span> <span class="cf">then</span> <span class="cf">return</span> <span class="kw">nil</span> <span class="cf">end</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">local</span> <span class="va">roll</span><span class="op">,</span> <span class="va">pitch</span><span class="op">,</span> <span class="va">yaw</span> <span class="op">=</span> <span class="va">dash</span><span class="op">.</span>quat_to_euler<span class="op">(</span><span class="va">q</span><span class="op">)</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span><span class="op">(</span><span class="fu">string.format</span><span class="op">(</span><span class="st">"yaw %.1f deg"</span><span class="op">,</span> <span class="va">yaw</span><span class="op">))</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="op">{</span> <span class="va">roll</span> <span class="op">=</span> <span class="va">roll</span><span class="op">,</span> <span class="va">pitch</span> <span class="op">=</span> <span class="va">pitch</span><span class="op">,</span> <span class="va">yaw</span> <span class="op">=</span> <span class="va">yaw</span> <span class="op">}</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="the-installed-examples" class="level2">
+<h2 class="anchored" data-anchor-id="the-installed-examples">The installed examples</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Script</th>
+<th>Run it on</th>
+<th>Computes</th>
+<th>View</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>smooth.lua</code></td>
+<td>a number or an array</td>
+<td><code>lp</code>, the low-pass filtered value, and <code>d</code>, its time derivative</td>
+<td>Time series</td>
+</tr>
+<tr class="even">
+<td><code>euler.lua</code></td>
+<td>a quaternion <code>[qw, qx, qy, qz]</code> or a pose <code>[x, y, z, qw, qx, qy, qz]</code></td>
+<td><code>roll</code>, <code>pitch</code>, <code>yaw</code> in degrees; for a pose, also <code>pos</code></td>
+<td>Time series, XYZ</td>
+</tr>
+<tr class="odd">
+<td><code>quaternion.lua</code></td>
+<td><code>[roll, pitch, yaw]</code> in degrees</td>
+<td>the quaternion <code>q</code>, and <code>pose</code> at the origin</td>
+<td>XYZ, Time series</td>
+</tr>
+<tr class="even">
+<td><code>spectrogram.lua</code></td>
+<td>a number</td>
+<td><code>waterfall</code>: the last 64 spectra of 128 samples, as rows</td>
+<td>Heatmap</td>
+</tr>
+<tr class="odd">
+<td><code>fft_curve.lua</code></td>
+<td>a number</td>
+<td><code>spectrum</code>, as <code>{x, y}</code></td>
+<td>XY curve</td>
+</tr>
+<tr class="even">
+<td><code>autocorr.lua</code></td>
+<td>a number</td>
+<td><code>acf</code>, the autocorrelation against the lag in seconds, as <code>{x, y}</code></td>
+<td>XY curve</td>
+</tr>
+<tr class="odd">
+<td><code>state_code.lua</code></td>
+<td>a string</td>
+<td><code>code</code>, the state as a number, and <code>seconds</code> spent in it</td>
+<td>Time series, Histogram</td>
+</tr>
+</tbody>
+</table>
+<p>The folder also holds a <code>README.md</code> that sums up the contract and the <code>dash</code> library.</p>
+</section>
+<section id="when-a-script-fails" class="level2">
+<h2 class="anchored" data-anchor-id="when-a-script-fails">When a script fails</h2>
+<ul>
+<li>A script that doesn’t load (a syntax error, no <code>process</code> function, an unknown kind in <code>accepts</code>) shows <em>error</em> and the message, with file and line, in the Scripts tab. It isn’t offered in the menu until it is fixed.</li>
+<li>An error inside <code>process</code>, or a call running more than about a million Lua instructions (an endless loop, say), stops that run and shows the message under it. Tick it again to retry with a fresh state, or fix the file: saving restarts its runs.</li>
+<li>Scripts run in the dashboard’s drawing loop. Check the time per call in the Scripts tab: at 1000 messages per second, 100 µs per call takes a tenth of the time.</li>
+</ul>
+</section>
+</section>
+<section id="layouts-session-and-export" class="level1">
+<h1>Layouts, session and export</h1>
+<p>On exit, the dashboard saves the <strong>session</strong>: the views and their options, the docking, the timeline settings, the time and buffered fields, and the script runs (not the data). The next start restores it. The session lives in <code>mads-dashboard/session.json</code>, in the per-user config folder:</p>
+<ul>
+<li>macOS: <code>~/Library/Application Support</code>;</li>
+<li>Linux: <code>$XDG_CONFIG_HOME</code>, or <code>~/.config</code>;</li>
+<li>Windows: <code>%APPDATA%</code>.</li>
+</ul>
+<p><strong>File → Save layout…</strong> saves the same things to a JSON file of your choice. Load one with <strong>File → Load layout…</strong>, or at start with <code>--layout FILE</code>, to keep different setups for different experiments. <strong>File → Reset saved settings…</strong> deletes the session and the list of script folders, so the next start uses the defaults.</p>
+<p><strong>File → Export HDF5</strong> saves the buffered data, the whole session or just the timeline window, derived <code>~</code> topics included. There is one group per keypath, with a <code>t</code> dataset (times in seconds) and a <code>value</code> dataset. For a permanent record of a whole experiment, use the <a href="../guides/hdf5.html">HDF5 logger</a> agent instead.</p>
+</section>
+<section id="troubleshooting" class="level1">
+<h1>Troubleshooting</h1>
+<ul>
+<li><strong>Connected by room, but the Sources tree stays empty.</strong> Write <code>--room=NAME</code>, not <code>--room NAME</code> (see <a href="#starting-and-connecting">Starting and connecting</a>).</li>
+<li><strong><code>failed</code> in the menu bar.</strong> The error is shown next to it. Check the address, and that the broker is running.</li>
+<li><strong><code>dropped N (overload)</code> in the menu bar.</strong> The dashboard can’t keep up. Subscribe to fewer topics, or reduce the rate or size of the messages.</li>
+<li><strong>Plots go empty after choosing a time field.</strong> Choosing one clears that topic’s data, so wait for new messages. If they stay empty, the field may not be a clock while other topics are (see <a href="#how-the-data-are-timed">How the data are timed</a>): for a counter since boot, pick its unit under <em>Since boot</em>.</li>
+<li><strong>A buffered field shows nothing, or odd values.</strong> The source may have stopped sending chunks: a plain <code>[ax, ay, az]</code> marked as buffered is read as three samples of one value. Untick <strong>Buffered</strong>.</li>
+<li><strong>Gaps in the data of a WiFi board.</strong> If the board’s own counter (<code>millis</code>) jumps across the gap, the board didn’t publish during it. A typical cause is a sampling loop that waits while the WiFi link stalls. The fix is in the firmware: buffer the samples and publish them in chunks, then mark the fields as buffered.</li>
+<li><strong><code>No view for this kind of data</code> in the menu.</strong> No view takes that kind of field (see <a href="#the-sources-tree">The Sources tree</a>).</li>
+<li><strong>A script is missing from the Run script menu.</strong> Its <code>accepts</code> doesn’t include the field’s kind, or it has a load error (see the Scripts tab).</li>
+</ul>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/mads-net\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Paolo Bosetti, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">BY-NC-SA4.0</a></p>
+</div>   
+    <div class="nav-footer-center">
+
+<div class="cookie-consent-footer"><a href="#" id="open_preferences_center">Cookie Preferences</a></div></div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

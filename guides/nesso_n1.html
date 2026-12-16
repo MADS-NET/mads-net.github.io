@@ -378,6 +378,7 @@ cookieconsent.run({
   <ul class="collapse">
   <li><a href="#adding-a-network-with-nesso-wifi" id="toc-adding-a-network-with-nesso-wifi" class="nav-link" data-scroll-target="#adding-a-network-with-nesso-wifi">Adding a network with <code>nesso-wifi</code></a></li>
   </ul></li>
+  <li><a href="#naming-the-agent" id="toc-naming-the-agent" class="nav-link" data-scroll-target="#naming-the-agent">Naming the agent</a></li>
   <li><a href="#finding-the-broker" id="toc-finding-the-broker" class="nav-link" data-scroll-target="#finding-the-broker">Finding the broker</a></li>
   <li><a href="#using-the-nesso" id="toc-using-the-nesso" class="nav-link" data-scroll-target="#using-the-nesso">Using the Nesso</a>
   <ul class="collapse">
@@ -436,7 +437,7 @@ cookieconsent.run({
     <div>
     <div class="quarto-title-meta-heading">Modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date-modified">December 4, 2026</p>
+      <p class="date-modified">December 16, 2026</p>
     </div>
   </div>
     
@@ -493,10 +494,11 @@ cookieconsent.run({
 <ul>
 <li>joins one of up to 20 saved WiFi networks, set up from your computer with <code>nesso-wifi</code>;</li>
 <li>finds its broker by <strong>room</strong> (MADS service discovery), by <strong>address</strong>, or both;</li>
-<li>publishes IMU and pin readings on <strong><code>nesso/sensors</code></strong>, 100 Hz by default and up to 400 Hz, and battery, temperatures, WiFi and memory on <strong><code>nesso/system</code></strong>, 1 Hz by default;</li>
+<li>is a MADS agent named after the board (<code>Nesso-XXXX</code>) unless you give it a name of your own;</li>
+<li>publishes IMU and pin readings on <strong><code>&lt;name&gt;/sensors</code></strong>, 100 Hz by default and up to 400 Hz, and battery, temperatures, WiFi and memory on <strong><code>&lt;name&gt;/system</code></strong>, 1 Hz by default;</li>
 <li>shows live values on three screens you swipe through, where you can also change the publish rates and the room;</li>
-<li>reads a topic prefix and a forced sampling period from its section of the broker’s <code>mads.ini</code>;</li>
-<li>beeps twice, rising, when it connects to the broker, and twice, falling, when it loses it.</li>
+<li>reads a topic root and a forced sampling period from its own section of the broker’s <code>mads.ini</code>;</li>
+<li>beeps twice, rising, when it connects to the broker, and twice, falling, when it loses it, and blinks its green LED once for each system message the broker takes.</li>
 </ul>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -584,10 +586,6 @@ Connected to Lab-WiFi, IP 192.168.1.45. The Nesso has saved this network.</code>
 <p>After the password, <code>nesso-wifi</code> asks for the <strong>MADS settings of this network</strong>: the discovery room, the broker address and the broker’s settings port. They are stored with the network, so a Nesso that moves between a lab and home finds the right broker in each place. You need a room, an address, or both (see <a href="#finding-the-broker">Finding the broker</a>). If the password is wrong, <code>nesso-wifi</code> says so and asks again. On success the Nesso saves the network, turns Bluetooth off and starts publishing.</p>
 <p>The same tool manages the saved networks, again with the Nesso in setup mode:</p>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
 <thead>
 <tr class="header">
 <th>Command</th>
@@ -612,13 +610,29 @@ Connected to Lab-WiFi, IP 192.168.1.45. The Nesso has saved this network.</code>
 <td>Forget one network (<code>--forget-all</code> forgets them all)</td>
 </tr>
 <tr class="odd">
+<td><code>nesso-wifi --set name=nesso</code></td>
+<td>Rename the board’s agent (see <a href="#naming-the-agent">Naming the agent</a>)</td>
+</tr>
+<tr class="even">
 <td><code>nesso-wifi --list</code></td>
 <td>Just list the Nesso boards in range</td>
 </tr>
 </tbody>
 </table>
-<p>In the interactive mode, <code>s</code> opens a screen where you can edit (<code>e2</code>) or forget (<code>2</code>) a saved network. With several boards in range, <code>--device Nesso-D948</code> picks one.</p>
+<p>In the interactive mode, <code>s</code> opens a screen where you can edit (<code>e2</code>) or forget (<code>2</code>) a saved network, and <code>d</code> edits the board’s own settings (see the next section). With several boards in range, <code>--device Nesso-D948</code> picks one.</p>
 </section>
+</section>
+<section id="naming-the-agent" class="level1">
+<h1>Naming the agent</h1>
+<p>Every Nesso is a MADS agent with a <strong>name</strong>. Out of the box it is the board’s own name, <code>Nesso-XXXX</code>, where <code>XXXX</code> are the last two bytes of its MAC address: the same name shown at the top right of the WiFi setup screen and on the MADS screen. The name does two things:</p>
+<ul>
+<li>it is the <strong>section of <code>mads.ini</code></strong> the Nesso reads its settings from, <code>[Nesso-D948]</code> for example;</li>
+<li>it is the <strong>root of its topics</strong>: <code>Nesso-D948/sensors</code> and <code>Nesso-D948/system</code>.</li>
+</ul>
+<p>So several boards on the same broker never mix their data. To give a board a name of your own, put it in setup mode and run:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nesso-wifi</span> <span class="at">--set</span> name=nesso</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The name belongs to the board, not to a WiFi network: it is the same on every network, and <code>--forget-all</code> keeps it. <code>nesso-wifi --saved</code> shows it on a <code>Device</code> line above the networks; <code>--set name=</code> (empty) restores the default.</p>
+<p><strong>In the rest of this guide the board is called <code>nesso</code></strong>, so its topics are <code>nesso/sensors</code> and <code>nesso/system</code> and its <code>mads.ini</code> section is <code>[nesso]</code>. With the default name, read <code>Nesso-XXXX</code> wherever <code>nesso</code> appears.</p>
 </section>
 <section id="finding-the-broker" class="level1">
 <h1>Finding the broker</h1>
@@ -668,7 +682,7 @@ Connected to Lab-WiFi, IP 192.168.1.45. The Nesso has saved this network.</code>
 </div>
 </div>
 </div>
-<p>The dot at the top right is the broker link: green when connected, red when not. On the MADS screen, the topics are shown in white when they are the defaults and in yellow when the broker’s <code>mads.ini</code> renamed them, and the room row says whether the broker was found through it (<em>in use</em>) or through the address (<em>not used</em>).</p>
+<p>The dot at the top right is the broker link: green when connected, red when not; while it is green, the board’s green LED blinks once for every system message the broker receives. On the MADS screen, the first row is the agent name, the topics are shown in white when they are the defaults and in yellow when the broker’s <code>mads.ini</code> renamed them, and the room row says whether the broker was found through it (<em>in use</em>) or through the address (<em>not used</em>).</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -735,39 +749,39 @@ Connected to Lab-WiFi, IP 192.168.1.45. The Nesso has saved this network.</code>
 <section id="what-it-publishes" class="level2">
 <h2 class="anchored" data-anchor-id="what-it-publishes">What it publishes</h2>
 <p>Up to 200 Hz, every <code>nesso/sensors</code> message carries one sample:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"acc"</span><span class="fu">:</span> <span class="ot">[</span><span class="fl">0.0132</span><span class="ot">,</span> <span class="fl">-0.0027</span><span class="ot">,</span> <span class="fl">0.9922</span><span class="ot">]</span><span class="fu">,</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"gyr"</span><span class="fu">:</span> <span class="ot">[</span><span class="fl">-0.12</span><span class="ot">,</span> <span class="fl">-0.85</span><span class="ot">,</span> <span class="fl">0.18</span><span class="ot">]</span><span class="fu">,</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"gpio"</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">"d1"</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span> <span class="dt">"d2"</span><span class="fu">:</span> <span class="dv">564</span><span class="fu">,</span> <span class="dt">"d3"</span><span class="fu">:</span> <span class="dv">564</span><span class="fu">,</span> <span class="dt">"grove0"</span><span class="fu">:</span> <span class="dv">544</span><span class="fu">,</span> <span class="dt">"grove1"</span><span class="fu">:</span> <span class="dv">523</span><span class="fu">},</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"agent_id"</span><span class="fu">:</span> <span class="st">"20:6E:F1:12:34:56"</span><span class="fu">,</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hostname"</span><span class="fu">:</span> <span class="st">"192.168.1.45"</span><span class="fu">,</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"millis"</span><span class="fu">:</span> <span class="dv">12863</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"acc"</span><span class="fu">:</span> <span class="ot">[</span><span class="fl">0.0132</span><span class="ot">,</span> <span class="fl">-0.0027</span><span class="ot">,</span> <span class="fl">0.9922</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"gyr"</span><span class="fu">:</span> <span class="ot">[</span><span class="fl">-0.12</span><span class="ot">,</span> <span class="fl">-0.85</span><span class="ot">,</span> <span class="fl">0.18</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"gpio"</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">"d1"</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span> <span class="dt">"d2"</span><span class="fu">:</span> <span class="dv">564</span><span class="fu">,</span> <span class="dt">"d3"</span><span class="fu">:</span> <span class="dv">564</span><span class="fu">,</span> <span class="dt">"grove0"</span><span class="fu">:</span> <span class="dv">544</span><span class="fu">,</span> <span class="dt">"grove1"</span><span class="fu">:</span> <span class="dv">523</span><span class="fu">},</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"agent_id"</span><span class="fu">:</span> <span class="st">"20:6E:F1:12:34:56"</span><span class="fu">,</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hostname"</span><span class="fu">:</span> <span class="st">"192.168.1.45"</span><span class="fu">,</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"millis"</span><span class="fu">:</span> <span class="dv">12863</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>acc</code> is in g and <code>gyr</code> in degrees per second, as <code>[x, y, z]</code>; <code>gpio</code> holds raw 12-bit ADC counts (<code>d1</code> is digital). <code>agent_id</code>, <code>hostname</code> and <code>millis</code> (milliseconds since boot) are added to every message.</p>
 <p>At <strong>400 Hz</strong> one message per sample would be too much for the WiFi link, so the samples are taken from the IMU’s own buffer and sent in <strong>batches</strong>, usually 6 to 8 per message:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">"acc"</span><span class="fu">:</span> <span class="ot">[[</span><span class="er">x</span><span class="ot">,</span> <span class="er">y</span><span class="ot">,</span> <span class="er">z</span><span class="ot">],</span> <span class="ot">[</span><span class="er">x</span><span class="ot">,</span> <span class="er">y</span><span class="ot">,</span> <span class="er">z</span><span class="ot">],</span> <span class="er">...</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">"gyr"</span><span class="fu">:</span> <span class="ot">[[</span><span class="er">x</span><span class="ot">,</span> <span class="er">y</span><span class="ot">,</span> <span class="er">z</span><span class="ot">],</span> <span class="er">...</span><span class="ot">]</span><span class="fu">,</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a> <span class="dt">"seq"</span><span class="fu">:</span> <span class="dv">1234</span><span class="fu">,</span> <span class="dt">"dt"</span><span class="fu">:</span> <span class="fl">2.5</span><span class="fu">,</span> <span class="dt">"gpio"</span><span class="fu">:</span> <span class="fu">{</span><span class="er">...</span><span class="fu">}}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">"acc"</span><span class="fu">:</span> <span class="ot">[[</span><span class="er">x</span><span class="ot">,</span> <span class="er">y</span><span class="ot">,</span> <span class="er">z</span><span class="ot">],</span> <span class="ot">[</span><span class="er">x</span><span class="ot">,</span> <span class="er">y</span><span class="ot">,</span> <span class="er">z</span><span class="ot">],</span> <span class="er">...</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">"gyr"</span><span class="fu">:</span> <span class="ot">[[</span><span class="er">x</span><span class="ot">,</span> <span class="er">y</span><span class="ot">,</span> <span class="er">z</span><span class="ot">],</span> <span class="er">...</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a> <span class="dt">"seq"</span><span class="fu">:</span> <span class="dv">1234</span><span class="fu">,</span> <span class="dt">"dt"</span><span class="fu">:</span> <span class="fl">2.5</span><span class="fu">,</span> <span class="dt">"gpio"</span><span class="fu">:</span> <span class="fu">{</span><span class="er">...</span><span class="fu">}}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Sample <code>i</code> of a batch was taken at <code>(seq + i) * dt</code> ms after 400 Hz streaming started, on the IMU’s clock; a jump in <code>seq</code> between messages means samples were lost. Measured on a Nesso: 200 Hz arrives at 200 messages/s, 400 Hz at about 404 samples/s (the IMU clock runs about 1% fast against the board’s).</p>
 <p><code>nesso/system</code> carries the slow-changing state:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"battery"</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">"voltage"</span><span class="fu">:</span> <span class="fl">4.194</span><span class="fu">,</span> <span class="dt">"current"</span><span class="fu">:</span> <span class="fl">-0.12</span><span class="fu">,</span> <span class="dt">"soc"</span><span class="fu">:</span> <span class="dv">87</span><span class="fu">,</span> <span class="dt">"charge"</span><span class="fu">:</span> <span class="st">"not_charging"</span><span class="fu">,</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>              <span class="dt">"usb"</span><span class="fu">:</span> <span class="kw">false</span><span class="fu">,</span> <span class="dt">"tte_min"</span><span class="fu">:</span> <span class="dv">410</span><span class="fu">,</span> <span class="dt">"..."</span><span class="fu">:</span> <span class="st">"..."</span><span class="fu">},</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"temp"</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">"chip"</span><span class="fu">:</span> <span class="fl">40.8</span><span class="fu">,</span> <span class="dt">"imu"</span><span class="fu">:</span> <span class="fl">39.2</span><span class="fu">,</span> <span class="dt">"gauge"</span><span class="fu">:</span> <span class="fl">36.1</span><span class="fu">,</span> <span class="dt">"battery"</span><span class="fu">:</span> <span class="fl">36.1</span><span class="fu">},</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"wifi"</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">"ssid"</span><span class="fu">:</span> <span class="st">"Lab-WiFi"</span><span class="fu">,</span> <span class="dt">"ip"</span><span class="fu">:</span> <span class="st">"192.168.1.45"</span><span class="fu">,</span> <span class="dt">"rssi"</span><span class="fu">:</span> <span class="dv">-52</span><span class="fu">,</span> <span class="dt">"channel"</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">},</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"sys"</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">"uptime_s"</span><span class="fu">:</span> <span class="dv">42</span><span class="fu">,</span> <span class="dt">"heap"</span><span class="fu">:</span> <span class="dv">185636</span><span class="fu">,</span> <span class="dt">"screen"</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span> <span class="dt">"..."</span><span class="fu">:</span> <span class="st">"..."</span><span class="fu">},</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"pub"</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">"sensors_hz"</span><span class="fu">:</span> <span class="dv">100</span><span class="fu">,</span> <span class="dt">"sensors_sent_hz"</span><span class="fu">:</span> <span class="fl">99.8</span><span class="fu">,</span> <span class="dt">"failures"</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>          <span class="dt">"broker"</span><span class="fu">:</span> <span class="st">"192.168.1.10"</span><span class="fu">,</span> <span class="dt">"port"</span><span class="fu">:</span> <span class="dv">9092</span><span class="fu">,</span> <span class="dt">"via"</span><span class="fu">:</span> <span class="st">"room"</span><span class="fu">}</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"battery"</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">"voltage"</span><span class="fu">:</span> <span class="fl">4.194</span><span class="fu">,</span> <span class="dt">"current"</span><span class="fu">:</span> <span class="fl">-0.12</span><span class="fu">,</span> <span class="dt">"soc"</span><span class="fu">:</span> <span class="dv">87</span><span class="fu">,</span> <span class="dt">"charge"</span><span class="fu">:</span> <span class="st">"not_charging"</span><span class="fu">,</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>              <span class="dt">"usb"</span><span class="fu">:</span> <span class="kw">false</span><span class="fu">,</span> <span class="dt">"tte_min"</span><span class="fu">:</span> <span class="dv">410</span><span class="fu">,</span> <span class="dt">"..."</span><span class="fu">:</span> <span class="st">"..."</span><span class="fu">},</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"temp"</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">"chip"</span><span class="fu">:</span> <span class="fl">40.8</span><span class="fu">,</span> <span class="dt">"imu"</span><span class="fu">:</span> <span class="fl">39.2</span><span class="fu">,</span> <span class="dt">"gauge"</span><span class="fu">:</span> <span class="fl">36.1</span><span class="fu">,</span> <span class="dt">"battery"</span><span class="fu">:</span> <span class="fl">36.1</span><span class="fu">},</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"wifi"</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">"ssid"</span><span class="fu">:</span> <span class="st">"Lab-WiFi"</span><span class="fu">,</span> <span class="dt">"ip"</span><span class="fu">:</span> <span class="st">"192.168.1.45"</span><span class="fu">,</span> <span class="dt">"rssi"</span><span class="fu">:</span> <span class="dv">-52</span><span class="fu">,</span> <span class="dt">"channel"</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">},</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"sys"</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">"uptime_s"</span><span class="fu">:</span> <span class="dv">42</span><span class="fu">,</span> <span class="dt">"heap"</span><span class="fu">:</span> <span class="dv">185636</span><span class="fu">,</span> <span class="dt">"screen"</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span> <span class="dt">"..."</span><span class="fu">:</span> <span class="st">"..."</span><span class="fu">},</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"pub"</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">"sensors_hz"</span><span class="fu">:</span> <span class="dv">100</span><span class="fu">,</span> <span class="dt">"sensors_sent_hz"</span><span class="fu">:</span> <span class="fl">99.8</span><span class="fu">,</span> <span class="dt">"failures"</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>          <span class="dt">"broker"</span><span class="fu">:</span> <span class="st">"192.168.1.10"</span><span class="fu">,</span> <span class="dt">"port"</span><span class="fu">:</span> <span class="dv">9092</span><span class="fu">,</span> <span class="dt">"via"</span><span class="fu">:</span> <span class="st">"room"</span><span class="fu">}</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 </section>
 <section id="settings-in-mads.ini" class="level1">
 <h1>Settings in <code>mads.ini</code></h1>
-<p>The Nesso reads the <code>[nesso_n1]</code> section of the broker’s <code>mads.ini</code>. Both keys are optional:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[nesso_n1]</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="dt">pub_topic</span> <span class="op">=</span> <span class="st">"lab1"</span>   <span class="co"># topic prefix: lab1/sensors and lab1/system</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="dt">period</span> <span class="op">=</span> <span class="dv">10</span>          <span class="co"># ms: forces the sensors rate</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The Nesso reads the section of the broker’s <code>mads.ini</code> named after the agent (<a href="#naming-the-agent">Naming the agent</a>): <code>[nesso]</code> here, <code>[Nesso-D948]</code> for a board with the default name. Both keys are optional:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[nesso]</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">pub_topic</span> <span class="op">=</span> <span class="st">"lab1"</span>   <span class="co"># topic root: lab1/sensors and lab1/system</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">period</span> <span class="op">=</span> <span class="dv">10</span>          <span class="co"># ms: forces the sensors rate</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
-<li><code>pub_topic</code> replaces the <code>nesso</code> prefix of both topics.</li>
+<li><code>pub_topic</code> replaces the agent name as the root of both topics.</li>
 <li><code>period</code> forces the sensors rate to the available one nearest 1000/<code>period</code> Hz: <code>period = 7</code> (about 143 Hz) gives 100 Hz. While it is set, the rate picker on the Nesso shows why it cannot change the rate, and the rate you saved on the Nesso comes back as soon as <code>period</code> is removed. <code>nesso/system</code> reports it as <code>pub.period_ms</code>.</li>
 </ul>
 <p>Both are read once, when the Nesso connects after booting: restart it to apply a change.</p>
@@ -776,30 +790,30 @@ Connected to Lab-WiFi, IP 192.168.1.45. The Nesso has saved this network.</code>
 <h1>Plotting the IMU with <code>mads dashboard</code></h1>
 <p>The <a href="../guides/v3.html#live-data-dashboard">MADS dashboard</a> plots any field of any message live. Here is a complete, minimal setup to watch the Nesso’s acceleration and angular rate. Put three files in an empty folder.</p>
 <p><code>mads.ini</code>, the broker’s settings:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[agents]</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">frontend_address</span> <span class="op">=</span> <span class="st">"tcp://localhost:9090"</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">backend_address</span> <span class="op">=</span> <span class="st">"tcp://localhost:9091"</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="dt">settings_address</span> <span class="op">=</span> <span class="st">"tcp://localhost:9092"</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="kw">[broker]</span></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="dt">frontend_address</span> <span class="op">=</span> <span class="st">"tcp://*:9090"</span></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="dt">backend_address</span> <span class="op">=</span> <span class="st">"tcp://*:9091"</span></span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="dt">settings_address</span> <span class="op">=</span> <span class="st">"tcp://*:9092"</span></span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Read by the Nesso agent (agent name: nesso_n1). Both keys are optional.</span></span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="kw">[nesso_n1]</span></span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="co"># pub_topic = "lab1"   # topic prefix: lab1/sensors, lab1/system</span></span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="co"># period = 10          # ms: forces the sensors rate (10 ms -&gt; 100 Hz)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[agents]</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="dt">frontend_address</span> <span class="op">=</span> <span class="st">"tcp://localhost:9090"</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="dt">backend_address</span> <span class="op">=</span> <span class="st">"tcp://localhost:9091"</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="dt">settings_address</span> <span class="op">=</span> <span class="st">"tcp://localhost:9092"</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="kw">[broker]</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="dt">frontend_address</span> <span class="op">=</span> <span class="st">"tcp://*:9090"</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="dt">backend_address</span> <span class="op">=</span> <span class="st">"tcp://*:9091"</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="dt">settings_address</span> <span class="op">=</span> <span class="st">"tcp://*:9092"</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Read by the Nesso agent named "nesso". Both keys are optional.</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="kw">[nesso]</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="co"># pub_topic = "lab1"   # topic root: lab1/sensors, lab1/system</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="co"># period = 10          # ms: forces the sensors rate (10 ms -&gt; 100 Hz)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>director.toml</code>, so that <a href="../guides/director.html"><code>mads director</code></a> starts the broker and then the dashboard:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[broker]</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="dt">command</span> <span class="op">=</span> <span class="st">"mads broker -s mads.ini"</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="dt">tty</span> <span class="op">=</span> <span class="cn">true</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="kw">[dashboard]</span></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="dt">command</span> <span class="op">=</span> <span class="st">"mads dashboard --verbose --layout nesso_dashboard.json -s tcp://localhost:9092 nesso/sensors nesso/system"</span></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="dt">after</span> <span class="op">=</span> <span class="st">"broker"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[broker]</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="dt">command</span> <span class="op">=</span> <span class="st">"mads broker -s mads.ini"</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="dt">tty</span> <span class="op">=</span> <span class="cn">true</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="kw">[dashboard]</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="dt">command</span> <span class="op">=</span> <span class="st">"mads dashboard --verbose --layout nesso_dashboard.json -s tcp://localhost:9092 nesso/sensors nesso/system"</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="dt">after</span> <span class="op">=</span> <span class="st">"broker"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>and the dashboard layout, <a href="files/nesso_dashboard.json" download="nesso_dashboard.json"><code>nesso_dashboard.json</code></a>, which opens two time series views. Then, in that folder:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mads</span> director</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mads</span> director</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The broker starts and advertises the room <code>mads</code>, the Nesso connects to it (by room or by address, as set with <code>nesso-wifi</code>), and the dashboard shows its data:</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -810,7 +824,7 @@ Connected to Lab-WiFi, IP 192.168.1.45. The Nesso has saved this network.</code>
 <p>A few notes on the <code>director.toml</code>:</p>
 <ul>
 <li><code>--verbose</code> keeps the dashboard in the foreground, so that the director can follow it. By default the dashboard detaches from the process that started it, and the director would lose track of it.</li>
-<li>The topics at the end of the dashboard command are subscription filters. If you set <code>pub_topic</code>, use the new names there and in the layout.</li>
+<li>The topics at the end of the dashboard command are subscription filters, and the layout’s plots refer to <code>/nesso/sensors/...</code>: both assume the agent is called <code>nesso</code>. For a board with another name, or with a <code>pub_topic</code>, use that root in both places (in the layout file, replace <code>/nesso/</code> in the <code>sources</code> lists).</li>
 <li><code>-s tcp://localhost:9092</code> assumes the broker runs on the same computer; <code>mads dashboard -r</code> finds it by room instead.</li>
 </ul>
 <section id="making-your-own-layout" class="level2">
@@ -828,11 +842,17 @@ Connected to Lab-WiFi, IP 192.168.1.45. The Nesso has saved this network.</code>
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Batched data cannot be plotted directly
+<span class="screen-reader-only">Important</span>Plotting batched data
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>At 400 Hz the <code>acc</code> and <code>gyr</code> fields of a message are arrays of samples, not single samples (see <a href="#what-it-publishes">What it publishes</a>), and the dashboard cannot draw them as a time series. To watch the IMU in the dashboard, set a rate of 200 Hz or less. Keep 400 Hz for agents that unpack the batches, such as a logger or a custom plugin.</p>
+<p>At 400 Hz the <code>acc</code> and <code>gyr</code> fields of a message are batches of samples, not single samples (see <a href="#what-it-publishes">What it publishes</a>). The dashboard plots them once you tell it so. In the <em>Sources</em> tree:</p>
+<ol type="1">
+<li>right-click <code>acc</code> and tick <strong>Buffered (chunks of samples)</strong>, then do the same for <code>gyr</code>;</li>
+<li>right-click <code>millis</code> and choose <strong>Use as time of <em>topic</em> ▸ milliseconds</strong>, under <em>Since boot</em>.</li>
+</ol>
+<p>Each row of a batch then becomes a sample of its own, so <code>acc[0]</code>, <code>acc[1]</code> and <code>acc[2]</code> plot as usual, and the views, scripts and exports all see single samples. The samples of a batch are spread evenly back to the previous message, with the last one at the message’s <code>millis</code>. Timing by <code>millis</code> keeps the board’s own spacing and removes the WiFi jitter. Save the layout afterwards: the marks and the time field are saved with it. See <a href="../guides/dashboard.html#buffered-fields">Buffered fields</a> in the dashboard guide for the details.</p>
+<p>Untick <strong>Buffered</strong> when you set a rate of 200 Hz or less again: a single <code>[x, y, z]</code> marked as buffered is read as three samples of one value. The dashboard doesn’t use <code>seq</code> and <code>dt</code>, so a lost batch shows up as the next one spread over a longer interval. Marking needs a dashboard from December 2026 or later; with an older one, set a rate of 200 Hz or less to watch the IMU.</p>
 </div>
 </div>
 </section>
@@ -846,9 +866,9 @@ Connected to Lab-WiFi, IP 192.168.1.45. The Nesso has saved this network.</code>
 <li><code>system(msg)</code>, called for every <code>nesso/system</code> message, the right place for slow sensors.</li>
 </ul>
 <p>Whatever a method adds to <code>msg</code> is published with that message; adding nothing changes nothing:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode cpp code-with-copy"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> UserInputs<span class="op">::</span>system<span class="op">(</span>JsonObject msg<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  msg<span class="op">[</span><span class="st">"co2_ppm"</span><span class="op">]</span> <span class="op">=</span> read_my_co2_sensor<span class="op">();</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode cpp code-with-copy"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> UserInputs<span class="op">::</span>system<span class="op">(</span>JsonObject msg<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  msg<span class="op">[</span><span class="st">"co2_ppm"</span><span class="op">]</span> <span class="op">=</span> read_my_co2_sensor<span class="op">();</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The I2C bus is locked for you inside these methods, so QWIIC and Grove sensors can be read with <code>Wire</code> there. The file contains two commented examples.</p>
 </section>
 <section id="troubleshooting" class="level1">
@@ -857,6 +877,7 @@ Connected to Lab-WiFi, IP 192.168.1.45. The Nesso has saved this network.</code>
 <li><strong>The dot stays red.</strong> Open the MADS screen: if the broker row says <em>none found</em>, the Nesso has neither found its room nor got an address. Check the room name, or that the broker is on the same subnet; add an address with <code>nesso-wifi --edit</code>. The board needs a MADS v3 broker.</li>
 <li><strong><code>nesso-wifi</code> finds no Nesso.</strong> The board must be in setup mode (press the yellow button during the boot bar). On macOS, check the terminal’s Bluetooth permission.</li>
 <li><strong>Two falling tones now and then.</strong> The broker link dropped (the broker stopped, or the WiFi signal is weak). The Nesso reconnects by itself, with two rising tones.</li>
+<li><strong>The topics changed after a firmware update.</strong> Builds made before December 2026 published on <code>nesso/sensors</code> and <code>nesso/system</code> and read the <code>[nesso_n1]</code> section of <code>mads.ini</code>; now the topics and the section follow the agent name. <code>nesso-wifi --set name=nesso</code> brings the old topics back; move the <code>mads.ini</code> settings to a <code>[nesso]</code> section.</li>
 <li><strong>The Nesso never connects with an older firmware.</strong> Builds made before December 2026 also expected <code>timecode_fps</code> in the <code>[agents]</code> section of <code>mads.ini</code>. Add <code>timecode_fps = 25</code> there, or update the firmware.</li>
 </ul>
 
