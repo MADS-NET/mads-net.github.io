@@ -34,11 +34,6 @@ The dashboard comes with the standard MADS installers, as part of the GUI apps.
 mads dashboard [options] [topic ...]
 ```
 
-::: {.callout-warning}
-### Windows specific note
-As for any other MADS command, on Windows you have to type `mads-dashboard` (note the hyphen!).
-:::
-
 The dashboard finds its broker like any other agent:
 
 ```sh
