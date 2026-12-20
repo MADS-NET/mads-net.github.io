@@ -11,10 +11,10 @@ const base = {
     log: { type: 'agent', role: 'sink', label: 'logger', at: [14.6, 3], caption: 'mads logger' },
   },
   links: {
-    'l-src': { from: 'src', to: 'broker', color: 'source', route: 'yx' },
-    'l-fb': { from: 'broker', to: 'fb', route: 'xyx', mid: 3.7 },
-    'l-flt': { from: 'broker', to: 'flt', route: 'xyx', mid: 3.7 },
-    'l-log': { from: 'broker', to: 'log', route: 'xyx', mid: 3.7 },
+    'l-src': { from: 'src', to: 'broker', color: 'source' },
+    'l-fb': { from: 'broker', to: 'fb' },
+    'l-flt': { from: 'broker', to: 'flt' },
+    'l-log': { from: 'broker', to: 'log' },
   },
 };
 

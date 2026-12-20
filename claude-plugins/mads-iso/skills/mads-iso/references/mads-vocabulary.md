@@ -61,8 +61,10 @@ ports, key names and defaults change between versions. Grep the docs repo or the
 
 - Data flows left → right on screen: sources on the left (small x, large y), broker in the
   middle, subscribers on the right, storage at the far right/bottom.
-- Fan-out subscribers stand in a screen column: step `(+5, +5)` between them and route their links
-  with `route: 'xyx'` and one shared `mid` just past the broker.
+- Fan-out subscribers stand in a screen column: step `(+5, +5)` between them and leave `route` on
+  its default, so every link bends halfway between the broker and its subscriber.
+- Direction changes in a link always happen at mid distance along the orthogonal run, never right
+  next to one box. The default route does this; check it in the screenshots after any `mid`/`via`.
 - Keep one stable layout for the whole lesson (`base`) and change it a little per step: dim what is
   not being discussed (`dim: true`), highlight what is (`highlight`), add one new element at a time.
 - Step 1 shows only the protagonist (usually the broker) and builds the scene from there.

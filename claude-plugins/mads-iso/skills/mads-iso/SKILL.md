@@ -71,6 +71,7 @@ screenshot, and don't claim the layout was checked.
 - Packet label = topic; packet colour = publisher's role colour.
 - One new thing per step; dim the bystanders rather than removing them, so the layout stays put.
 - Leave ≥ 1.5 units between captioned boxes; columns of subscribers step by `(+5, +5)`.
+- Links bend at mid distance between the two boxes (the default route); don't force bends near one end.
 - Use `cam.focus` to zoom on a detail for one step, never for every step.
 - Don't add custom entity types for one-offs: compose `box`, `on:` stacking, `label` and `badge`.
 

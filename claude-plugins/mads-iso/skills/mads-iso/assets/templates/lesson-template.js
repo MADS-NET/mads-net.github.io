@@ -8,8 +8,8 @@ const base = {
     snk: { type: 'agent', role: 'sink', label: 'feedback', at: [6, -2], caption: 'mads feedback' },
   },
   links: {
-    'l-src': { from: 'src', to: 'broker', route: 'yx', color: 'source' },
-    'l-snk': { from: 'broker', to: 'snk', route: 'xyx', mid: 4.2 },
+    'l-src': { from: 'src', to: 'broker', color: 'source' },
+    'l-snk': { from: 'broker', to: 'snk' },
   },
 };
 

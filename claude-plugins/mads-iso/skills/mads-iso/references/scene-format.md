@@ -95,14 +95,14 @@ Custom types: `MadsIso.type('name', { defaults, draw(g, e), layer?, hull? })` be
 ## Links
 
 ```js
-links: { 'l-src': { from: 'src', to: 'broker', route: 'yx', color: 'source', style: 'pipe', label: 'tcp' } }
+links: { 'l-src': { from: 'src', to: 'broker', color: 'source', style: 'pipe', label: 'tcp' } }
 ```
 
 | key | meaning |
 |---|---|
 | `from`, `to` | entity ids. The line is clipped at both footprints |
-| `route` | `'xy'` (default: along x, then y), `'yx'`, `'xyx'` (x, y, x with the turn at `mid`), `'yxy'` (turn at `mid` along y), `'direct'` (straight, diagonal on screen: avoid), or `via: [[x,y], ...]` |
-| `mid` | world coordinate of the middle leg for `xyx`/`yxy`: give fan-outs one shared `mid` so they leave together |
+| `route` | `'auto'` (default): a Z-shaped path whose long run follows the axis with the wider gap between the boxes, with **both bends halfway across that gap**; straight when the boxes face each other. Others: `'xyx'` / `'yxy'` (force the axis; bends still at mid distance), `'xy'` / `'yx'` (one bend, at the target's centre line), `'direct'` (diagonal on screen: avoid), or `via: [[x,y], ...]` |
+| `mid` | override the world coordinate of the middle leg. Rarely needed: bends belong at mid distance; don't pull them next to one end |
 | `a`, `b` | `[dx, dy]` offsets of the start/end from the entity centres |
 | `z`, `za`, `zb` | height of the line (default 0.25 above each entity's base) |
 | `style` | `pipe` (default, a ZeroMQ socket connection), `wire` (thin, physical cable/serial), `dash` (anything else: logical relation, UDP broadcast, ipc) |

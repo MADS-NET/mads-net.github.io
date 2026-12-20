@@ -513,12 +513,23 @@
       const A = [a.x + a.w / 2 + oa[0], a.y + a.d / 2 + oa[1], (def.za ?? (a.z + z))];
       const B = [b.x + b.w / 2 + ob[0], b.y + b.d / 2 + ob[1], (def.zb ?? (b.z + z))];
       let pts;
-      const route = def.route || 'xy';
+      // every bend sits halfway along its leg: between the two boxes' facing edges, so a
+      // Z-shaped link turns at mid distance rather than right next to one end
+      const gapMid = (k) => {
+        const lo = k ? 'y' : 'x', sz = k ? 'd' : 'w';
+        if (a[lo] + a[sz] <= b[lo]) return (a[lo] + a[sz] + b[lo]) / 2;
+        if (b[lo] + b[sz] <= a[lo]) return (b[lo] + b[sz] + a[lo]) / 2;
+        return (A[k] + B[k]) / 2;
+      };
+      const gapX = Math.max(b.x - (a.x + a.w), a.x - (b.x + b.w)), gapY = Math.max(b.y - (a.y + a.d), a.y - (b.y + b.d));
+      let route = def.route || 'auto';
+      // auto: the long run goes along the axis with the wider gap, so its bend lands in open floor
+      if (route === 'auto') route = gapX < 0 && gapY < 0 ? 'direct' : gapX >= gapY ? 'xyx' : 'yxy';
       if (route === 'direct') pts = [A, B];
       else if (route === 'yx') pts = [A, [A[0], B[1], A[2]], [B[0], B[1], A[2]], B];
-      else if (route === 'xyx') { const m = def.mid ?? (A[0] + B[0]) / 2; pts = [A, [m, A[1], A[2]], [m, B[1], A[2]], [B[0], B[1], A[2]], B]; }
-      else if (route === 'yxy') { const m = def.mid ?? (A[1] + B[1]) / 2; pts = [A, [A[0], m, A[2]], [B[0], m, A[2]], [B[0], B[1], A[2]], B]; }
-      else pts = [A, [B[0], A[1], A[2]], [B[0], B[1], A[2]], B];
+      else if (route === 'xy') pts = [A, [B[0], A[1], A[2]], [B[0], B[1], A[2]], B];
+      else if (route === 'xyx') { const m = def.mid ?? gapMid(0); pts = [A, [m, A[1], A[2]], [m, B[1], A[2]], [B[0], B[1], A[2]], B]; }
+      else { const m = def.mid ?? gapMid(1); pts = [A, [A[0], m, A[2]], [B[0], m, A[2]], [B[0], B[1], A[2]], B]; } // yxy
       if (def.via) pts = [A, ...def.via.map((v) => [v[0], v[1], v[2] ?? A[2]]), B];
       // clip both ends to the entity footprints, so the line starts at the box edge
       return clipEnds(pts, a, b);
