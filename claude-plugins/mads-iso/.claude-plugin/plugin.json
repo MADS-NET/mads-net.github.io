@@ -1,0 +1,10 @@
+{
+  "name": "mads-iso",
+  "version": "0.1.0",
+  "description": "Step-by-step isometric SVG animations that explain MADS, as standalone HTML files for Quarto pages and RevealJS slides.",
+  "author": { "name": "Paolo Bosetti" },
+  "homepage": "https://mads-net.github.io",
+  "repository": "https://github.com/MADS-NET/mads-net.github.io",
+  "license": "CC-BY-NC-SA-4.0",
+  "keywords": ["mads", "animation", "isometric", "quarto", "revealjs", "documentation"]
+}

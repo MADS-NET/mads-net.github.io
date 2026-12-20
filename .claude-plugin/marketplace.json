@@ -1,0 +1,12 @@
+{
+  "name": "mads-net",
+  "description": "Claude Code plugins for writing MADS documentation",
+  "owner": { "name": "Paolo Bosetti" },
+  "plugins": [
+    {
+      "name": "mads-iso",
+      "source": "./claude-plugins/mads-iso",
+      "description": "Isometric step-by-step animations of MADS concepts for Quarto pages and RevealJS slides"
+    }
+  ]
+}
