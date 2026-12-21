@@ -67,7 +67,9 @@ Common keys: `type`, `at`, `z`, `w`, `d`, `h` (size along x, y, z), `color` (pal
 `label` (on the top face), `side` (on the front-left face), `caption` (pill under the entity, use it
 for the command: `mads logger`), `badge` + `badgeColor` (pill above it, use it for topics:
 `sub: ""`), `highlight` (`true` or a colour: pulsing outline and ring), `dim` (fade to 28%),
-`opacity`, `along: 'x'|'y'` (top-label direction), `labelSize`, `noShadow`.
+`opacity`, `along: 'x'|'y'` (top-label direction), `labelSize`, `noShadow`,
+`radius` (corner radius in world units: every box has rounded vertical edges, by default
+`min(0.26, 0.16 × the shorter side)`; `0` gives sharp corners — keep the default unless asked).
 
 | type | default size w×d×h | what it is | own keys |
 |---|---|---|---|

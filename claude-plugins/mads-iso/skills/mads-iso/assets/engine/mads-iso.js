@@ -65,22 +65,85 @@
   }
 
   // ----------------------------------------------------- prism + face text
-  function prismPts(w, d, h) {
+  // Boxes have rounded vertical edges: the footprint is a rounded rectangle, extruded.
+  // `r` is the corner radius in world units; null means "pick one from the size".
+  let RADIUS = null; // per-entity override (e.radius), set while an entity draws
+  const autoR = (w, d) => Math.min(0.26, Math.min(w, d) * 0.16);
+  function radiusFor(w, d, r) {
+    if (r == null) r = RADIUS != null ? RADIUS : autoR(w, d);
+    return clamp(r, 0, Math.min(w, d) / 2);
+  }
+  // footprint outline (world x,y) from (x0,y0) to (x1,y1), with outward normals, going around +x, +y, -x, -y
+  function roundFoot(x0, y0, x1, y1, r, n = 6) {
+    const out = [];
+    const corner = (cx, cy, a0) => {
+      for (let i = 0; i <= n; i++) {
+        const a = a0 + (i / n) * (Math.PI / 2);
+        out.push({ x: cx + r * Math.cos(a), y: cy + r * Math.sin(a), nx: Math.cos(a), ny: Math.sin(a) });
+      }
+    };
+    if (r <= 0.001) return [
+      { x: x1, y: y0, nx: 0.7, ny: -0.7 }, { x: x1, y: y1, nx: 0.7, ny: 0.7 }, { x: x0, y: y1, nx: -0.7, ny: 0.7 }, { x: x0, y: y0, nx: -0.7, ny: -0.7 },
+    ];
+    corner(x1 - r, y0 + r, -Math.PI / 2);
+    corner(x1 - r, y1 - r, 0);
+    corner(x0 + r, y1 - r, Math.PI / 2);
+    corner(x0 + r, y0 + r, Math.PI);
+    return out;
+  }
+  // a flat rounded rectangle at height z, projected (lids, plates, host floors)
+  function roundRect(x0, y0, x1, y1, z, r) {
+    return roundFoot(x0, y0, x1, y1, clamp(r, 0, Math.min(x1 - x0, y1 - y0) / 2)).map((q) => P(q.x, q.y, z));
+  }
+  function convexHull(pts) {
+    const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], up = [];
+    for (const q of p) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+    for (const q of p.slice().reverse()) { while (up.length >= 2 && cross(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+    return lo.slice(0, -1).concat(up.slice(0, -1));
+  }
+  function prismPts(w, d, h, r) {
+    r = radiusFor(w, d, r);
+    const foot = roundFoot(0, 0, w, d, r);
+    const top = foot.map((q) => P(q.x, q.y, h));
     return {
-      top: [P(0, 0, h), P(w, 0, h), P(w, d, h), P(0, d, h)],
-      right: [P(w, 0, 0), P(w, d, 0), P(w, d, h), P(w, 0, h)], // +x face
+      r, foot, top,
+      right: [P(w, 0, 0), P(w, d, 0), P(w, d, h), P(w, 0, h)], // +x face (flat part, for text)
       left: [P(0, d, 0), P(w, d, 0), P(w, d, h), P(0, d, h)], // +y face
-      hull: [P(0, 0, h), P(w, 0, h), P(w, 0, 0), P(w, d, 0), P(0, d, 0), P(0, d, h)],
+      hull: convexHull(top.concat(foot.map((q) => P(q.x, q.y, 0)))),
     };
   }
   function prism(g, w, d, h, color, o = {}) {
     const s = shades(color);
-    const pts = prismPts(w, d, h);
+    const pts = prismPts(w, d, h, o.r);
     const sw = o.strokeWidth || 1.1;
-    const common = { stroke: s.stroke, 'stroke-width': sw, 'stroke-linejoin': 'round', 'stroke-opacity': o.strokeOpacity ?? 0.55 };
+    const so = o.strokeOpacity ?? 0.55;
+    const common = { stroke: s.stroke, 'stroke-width': sw, 'stroke-linejoin': 'round', 'stroke-opacity': so };
     if (h > 0) {
-      el('path', { d: poly(pts.left), fill: o.leftFill || s.left, 'fill-opacity': o.alpha, ...common }, g);
-      el('path', { d: poly(pts.right), fill: o.rightFill || s.right, 'fill-opacity': o.alpha, ...common }, g);
+      // the side wall: every footprint segment that faces the viewer (+x/+y), shaded by its normal
+      const left = o.leftFill || s.left, right = o.rightFill || s.right;
+      const f = pts.foot, N = f.length, wall = el('g', { 'fill-opacity': o.alpha }, g);
+      const vis = [];
+      for (let i = 0; i < N; i++) {
+        const a = f[i], b = f[(i + 1) % N];
+        const nx = (a.nx + b.nx) / 2, ny = (a.ny + b.ny) / 2;
+        if (nx + ny <= 0.001) { vis.push(false); continue; }
+        vis.push(true);
+        const t = clamp((nx - ny + 1) / 2, 0, 1);
+        const c = t <= 0.02 ? left : t >= 0.98 ? right : mix(left, right, t);
+        el('path', { d: poly([P(a.x, a.y, 0), P(b.x, b.y, 0), P(b.x, b.y, h), P(a.x, a.y, h)]), fill: c, stroke: c, 'stroke-width': 0.6, 'stroke-linejoin': 'round' }, wall);
+      }
+      // outline: the visible bottom edge and the two silhouette verticals
+      const start = vis.findIndex((v, i) => v && !vis[(i - 1 + N) % N]);
+      if (start >= 0) {
+        const bottom = [];
+        let i = start;
+        while (vis[i]) { bottom.push(f[i]); i = (i + 1) % N; if (i === start) break; }
+        bottom.push(f[i]);
+        const first = bottom[0], last = bottom[bottom.length - 1];
+        el('path', { d: line([P(first.x, first.y, h), ...bottom.map((q) => P(q.x, q.y, 0)), P(last.x, last.y, h)]), fill: 'none', ...common }, g);
+      }
     }
     el('path', { d: poly(pts.top), fill: o.topFill || s.top, 'fill-opacity': o.alpha, ...common, 'stroke-dasharray': o.dash }, g);
     return { s, pts };
@@ -144,7 +207,7 @@
       const { s } = prism(g, e.w, e.d, e.h, color);
       // a lighter plate on top, like a labelled lid
       const i = 0.22;
-      el('path', { d: poly([P(i, i, e.h), P(e.w - i, i, e.h), P(e.w - i, e.d - i, e.h), P(i, e.d - i, e.h)]), fill: mix(s.top, '#ffffff', 0.45), stroke: s.stroke, 'stroke-opacity': 0.25, 'stroke-width': 0.8 }, g);
+      el('path', { d: poly(roundRect(i, i, e.w - i, e.d - i, e.h, radiusFor(e.w, e.d) * 0.8)), fill: mix(s.top, '#ffffff', 0.45), stroke: s.stroke, 'stroke-opacity': 0.25, 'stroke-width': 0.8 }, g);
       labelTop(g, { ...e }, e.w, e.d, e.h, { ...s, ink: '#2A2522' });
       const kind = e.side ?? (['source', 'filter', 'sink', 'broker'].includes(e.role) ? e.role : null);
       labelSide(g, { ...e, side: kind }, e.w, e.d, e.h, s);
@@ -160,7 +223,7 @@
     draw(g, e) {
       const { s } = prism(g, e.w, e.d, e.h, e.color);
       const i = 0.3;
-      el('path', { d: poly([P(i, i, e.h), P(e.w - i, i, e.h), P(e.w - i, e.d - i, e.h), P(i, e.d - i, e.h)]), fill: mix(s.top, '#ffffff', 0.5), stroke: s.stroke, 'stroke-opacity': 0.25, 'stroke-width': 0.8 }, g);
+      el('path', { d: poly(roundRect(i, i, e.w - i, e.d - i, e.h, radiusFor(e.w, e.d) * 0.8)), fill: mix(s.top, '#ffffff', 0.5), stroke: s.stroke, 'stroke-opacity': 0.25, 'stroke-width': 0.8 }, g);
       labelTop(g, { ...e, labelSize: e.labelSize || 16 }, e.w, e.d, e.h, { ...s, ink: '#2A2522' });
       const n = (e.ports || []).length;
       (e.ports || []).forEach((p, k) => {
@@ -200,8 +263,8 @@
     defaults: { w: 9, d: 7, h: 0.12, color: 'ice' },
     draw(g, e) {
       const s = shades(e.color);
-      const pts = prismPts(e.w, e.d, e.h);
-      el('path', { d: poly(pts.top), fill: s.top, 'fill-opacity': 0.35, stroke: s.stroke, 'stroke-opacity': 0.6, 'stroke-width': 1.3, 'stroke-dasharray': '6 5' }, g);
+      const top = roundRect(0, 0, e.w, e.d, e.h, e.radius ?? 0.5);
+      el('path', { d: poly(top), fill: s.top, 'fill-opacity': 0.35, stroke: s.stroke, 'stroke-opacity': 0.6, 'stroke-width': 1.3, 'stroke-dasharray': '6 5' }, g);
       if (e.label) {
         const [lx, ly] = e.labelAt || [0.5, e.d - 0.55];
         const t = faceText(g, 'top', lx, ly, e.h, e.label, { size: 12, fill: mix(s.base, '#000', 0.55), weight: 600, spacing: '0.14em', along: 'x' });
@@ -441,13 +504,14 @@
       const T = TYPES[d.type] || TYPES.box;
       ent.g.innerHTML = ''; ent.over.innerHTML = ''; ent.shadow.innerHTML = '';
       const body = el('g', {}, ent.g);
-      T.draw(body, d, ent.over);
+      RADIUS = d.radius ?? null;
+      try { T.draw(body, d, ent.over); } finally { RADIUS = null; }
       if (d.highlight) {
-        const hull = T.hull ? T.hull(d) : prismPts(d.w, d.d, d.h).hull;
+        const hull = T.hull ? T.hull(d) : prismPts(d.w, d.d, d.h, d.radius).hull;
         el('path', { d: poly(hull), fill: 'none', stroke: col(d.highlight === true ? 'broker' : d.highlight), 'stroke-width': 2.4, 'stroke-linejoin': 'round', class: 'miso-hl' }, ent.g);
       }
       if (ent.layer === 'scene' && !d.noShadow) {
-        const sh = [P(-0.1, -0.1), P(d.w + 0.35, -0.1), P(d.w + 0.35, d.d + 0.45), P(-0.1, d.d + 0.45)];
+        const sh = roundRect(-0.1, -0.1, d.w + 0.35, d.d + 0.45, 0, 0.4);
         el('path', { d: poly(sh), fill: '#5a3a20', opacity: 0.12, filter: 'url(#miso-blur)' }, ent.shadow);
       }
       if (d.caption) {
@@ -702,7 +766,7 @@
         if (!e) continue;
         const d = e.def;
         const T = TYPES[d.type] || TYPES.box;
-        const hull = (T.hull ? T.hull(d) : prismPts(d.w, d.d, d.h).hull);
+        const hull = (T.hull ? T.hull(d) : prismPts(d.w, d.d, d.h, d.radius).hull);
         const o = P(e.to.x, e.to.y, e.to.z);
         for (const p of hull) {
           x0 = Math.min(x0, p[0] + o[0]); x1 = Math.max(x1, p[0] + o[0]);
