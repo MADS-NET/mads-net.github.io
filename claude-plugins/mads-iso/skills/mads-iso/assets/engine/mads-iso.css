@@ -1,0 +1,94 @@
+/* mads-iso player — MADS brand: orange #DA6A15, Rubik / Open Sans / Fira Code */
+:root {
+  --miso-paper: #FBF7F2; --miso-card: #FFFFFF; --miso-ink: #1A1A1A; --miso-mute: #6B625B;
+  --miso-line: #E8DED4; --miso-grid: #EFE3D8; --miso-accent: #DA6A15; --miso-accent-soft: #F8DCC6;
+  --miso-code-bg: #2B2522; --miso-code-ink: #F3E9DF;
+  --miso-head: Rubik, "Segoe UI", system-ui, sans-serif;
+  --miso-body: "Open Sans", system-ui, sans-serif;
+  --miso-mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+:root[data-miso-theme="dark"] {
+  --miso-paper: #1C1917; --miso-card: #26211E; --miso-ink: #F1ECE6; --miso-mute: #A79D94;
+  --miso-line: #3A332E; --miso-grid: #2E2824; --miso-accent-soft: #4A2E19; --miso-code-bg: #120F0E;
+}
+html, body { margin: 0; height: 100%; background: var(--miso-paper); color: var(--miso-ink); }
+body { font: 15px/1.55 var(--miso-body); -webkit-font-smoothing: antialiased; }
+.miso-embed body { background: transparent; }
+
+.miso { height: 100vh; display: flex; flex-direction: column; box-sizing: border-box; padding: 14px; gap: 12px; }
+.miso *, .miso *::before, .miso *::after { box-sizing: border-box; }
+.miso-head h1 { font: 500 1.45rem/1.2 var(--miso-head); margin: 0 0 4px; }
+.miso-head p { margin: 0; color: var(--miso-mute); max-width: 70ch; }
+
+.miso-main { flex: 1; min-height: 0; display: flex; gap: 14px; }
+.miso-stage { flex: 1; min-width: 0; min-height: 0; position: relative; outline: none; border-radius: 14px; }
+.miso-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: hidden; }
+.miso-panel {
+  width: 340px; flex: none; overflow: auto; background: var(--miso-card); border: 1px solid var(--miso-line);
+  border-radius: 14px; padding: 16px 18px;
+}
+.miso[data-layout="stack"] .miso-main { flex-direction: column; }
+.miso[data-layout="stack"] .miso-stage { min-height: 260px; }
+.miso[data-layout="stack"] .miso-panel { width: auto; max-height: 42%; }
+
+/* slide layout: for RevealJS — the stage fills the frame, the text floats in a column on the left
+   and the camera keeps the scene clear of it */
+.miso[data-layout="slide"] { padding: 0; }
+.miso[data-layout="slide"] .miso-main { position: relative; }
+.miso[data-layout="slide"] .miso-panel {
+  position: absolute; left: 12px; top: 12px; bottom: 64px; width: min(34%, 400px); height: auto;
+  background: color-mix(in srgb, var(--miso-card) 90%, transparent); backdrop-filter: blur(4px); padding: 12px 14px; font-size: 14px;
+}
+.miso[data-layout="slide"] .miso-panel h2 { font-size: 1.1rem; }
+.miso[data-layout="slide"] .miso-code { font-size: 11.5px; }
+.miso[data-layout="slide"] .miso-nav { position: absolute; left: 12px; right: 12px; bottom: 12px; }
+.miso[data-layout="slide"] .miso-pill .t { display: none; }
+.miso[data-layout="stage"] .miso-panel { display: none; }
+.miso[data-layout="stage"] { padding: 0; }
+
+.miso-meta { display: flex; justify-content: space-between; align-items: center; color: var(--miso-mute); font-size: 0.82rem; margin-bottom: 6px; }
+.miso-kind { font-weight: 600; font-size: 0.75rem; padding: 2px 9px; border-radius: 999px; background: var(--miso-accent-soft); color: #9A4A0E; }
+.miso-kind--how { background: #DDEAFB; color: #245A9E; }
+.miso-kind--example { background: #DDF2EA; color: #1F6E55; }
+.miso-kind--warning { background: #FCDDE7; color: #A61E4D; }
+.miso-kind--try { background: #ECE2F8; color: #5E3A92; }
+:root[data-miso-theme="dark"] .miso-kind { filter: brightness(0.85) saturate(1.2); }
+.miso-panel h2 { font: 500 1.2rem/1.25 var(--miso-head); margin: 0 0 8px; }
+.miso-body p { margin: 0 0 0.7em; }
+.miso-panel code { font: 0.86em var(--miso-mono); background: var(--miso-accent-soft); padding: 1px 5px; border-radius: 5px; }
+.miso-code { background: var(--miso-code-bg); color: var(--miso-code-ink); border-radius: 10px; padding: 10px 12px; overflow: auto; font: 12.5px/1.55 var(--miso-mono); margin: 8px 0; }
+.miso-code code { background: none; padding: 0; font: inherit; }
+.miso-note { border: 1px solid var(--miso-line); border-left: 3px solid var(--miso-accent); border-radius: 8px; padding: 8px 11px; font-size: 0.92em; margin-top: 8px; }
+.miso-note--warning { border-left-color: #E8336E; }
+.miso-panel a { color: var(--miso-accent); }
+
+.miso-nav { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+.miso-steps { display: flex; gap: 6px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.miso-btn, .miso-pill {
+  font: 600 0.88rem var(--miso-body); color: var(--miso-ink); background: var(--miso-card); border: 1px solid var(--miso-line);
+  border-radius: 10px; height: 36px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none;
+}
+.miso-btn { width: 40px; font-size: 1.1rem; }
+.miso-btn:disabled { opacity: 0.4; cursor: default; }
+.miso-next { background: var(--miso-accent); border-color: var(--miso-accent); color: #fff; }
+.miso-pill { padding: 0 12px; min-width: 36px; }
+.miso-pill .t { display: none; }
+.miso-pill.on { background: var(--miso-accent); border-color: var(--miso-accent); color: #fff; }
+.miso-pill.on .t { display: inline; }
+.miso-pill.done { background: var(--miso-accent-soft); border-color: transparent; }
+.miso-pill .n { font-variant-numeric: tabular-nums; }
+.miso-btn:focus-visible, .miso-pill:focus-visible { outline: 2px solid var(--miso-accent); outline-offset: 2px; }
+
+/* svg */
+.miso-svg text { font-family: var(--miso-head); }
+.miso-caption { font: 600 11px var(--miso-body); fill: var(--miso-ink); }
+.miso-mono { font-family: var(--miso-mono) !important; font-weight: 500; }
+.miso-label { font: 600 12px var(--miso-head); fill: var(--miso-mute); letter-spacing: 0.06em; }
+.miso-link { transition: opacity 0.6s ease; }
+.miso-dash { animation: miso-dash 1s linear infinite; }
+@keyframes miso-dash { to { stroke-dashoffset: -20; } }
+.miso-led { animation: miso-blink 1.4s ease-in-out infinite; }
+@keyframes miso-blink { 50% { opacity: 0.25; } }
+.miso-hl { animation: miso-hl 1.6s ease-in-out infinite; }
+@keyframes miso-hl { 50% { stroke-opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .miso-dash, .miso-led, .miso-hl { animation: none; } }
