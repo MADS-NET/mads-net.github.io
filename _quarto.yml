@@ -1,5 +1,8 @@
 project:
   type: website
+  # only pages: .md files (e.g. in claude-plugins/) are not part of the site
+  render:
+    - "*.qmd"
   preview:
     port: 8080
 
