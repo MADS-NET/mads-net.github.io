@@ -90,7 +90,7 @@ The first value of a field sets its **kind**, which decides the views it can go 
 | **Readout** | A table of the latest values, in a large font, and their age. |
 | **XY** | Traces of one value against another. An array of 2 or more elements is X and Y by itself; two numbers make one trace. |
 | **XYZ** | The same in 3D, with equal scales. A 7-element pose `[x, y, z, qw, qx, qy, qz]` also gets its body axes drawn. |
-| **XY curve** | One curve from two arrays of equal length, such as `{"x": [...], "y": [...]}`. Right-click the parent node (`xy`) to create it. |
+| **XY curve** | One or more curves, each from two arrays of equal length, such as `{"x": [...], "y": [...]}`. Right-click the parent node (`xy`) to create it, and other such nodes to add their curves with **Add to XY curve**. |
 | **Histogram** | The distribution of values over the time window. |
 | **Spectrum** | The amplitude spectrum (FFT) over the time window, in Hz. |
 | **Boxplot** | One box per field over the time window. |
@@ -138,14 +138,14 @@ Buffered marks and time fields are saved with the layout.
 
 # Scripts
 
-A script is a small [Lua 5.4](https://www.lua.org/manual/5.4/){target="_blank"} file that computes new data from **one field**: a filtered signal, Euler angles from a quaternion, a spectrum, a running statistic. You run a script on a field from the Sources tree, much as you open a view on it. Its results appear in the Sources tree as a **derived topic**, whose name starts with `~`, and every view can plot them. Derived topics are saved in HDF5 exports too. Nothing is sent to the broker.
+A script is a small [Lua 5.4](https://www.lua.org/manual/5.4/){target="_blank"} file that computes new data from **one field**, or from [several fields of the same message](#several-inputs): a filtered signal, Euler angles from a quaternion, a spectrum, a running statistic. You run a script on a field from the Sources tree, much as you open a view on it. Its results appear in the Sources tree as a **derived topic**, whose name starts with `~`, and every view can plot them. Derived topics are saved in HDF5 exports too. Nothing is sent to the broker.
 
-The same script can run on several fields at once: each run has its own output topic and its own state. Scripts are for quick, light processing inside the dashboard. For heavy work (NumPy, machine learning) or results that other agents need, write a MADS [filter](plugins.qmd) instead, and plot the topic it publishes.
+The same script can run on several fields at once: each run has its own output topic and its own state. Scripts are for quick, light processing inside the dashboard. For heavy work (NumPy, machine learning) or results that other agents need, write a MADS [filter](plugins.qmd) instead, and plot the topic it publishes. A script that proves useful can also [become an agent](#from-a-script-to-an-agent) itself, with few changes.
 
 ## Running a script
 
 1. Right-click a field in the Sources tree and choose **Run script ▸ *script***. The menu lists only the scripts that accept the field's kind.
-2. The submenu shows the **output topic**, `~<script>:<topic>.<field>` by default (for example `~smooth:imu.acc`). Edit it if you like, then click **Run** or press Enter.
+2. The submenu shows the **output topic**, `~<script>:<topic>.<field>` by default (for example `~smooth:imu.acc`). Edit it if you like, then click **Run** or press Enter. A script with [several inputs](#several-inputs) also shows one list per further input: pick a field in each to enable **Run**.
 3. The run starts at once, and its topic appears in the Sources tree.
 
 The **Scripts** tab lists the script folders, the scripts in each, and the runs of each script, with:
@@ -199,6 +199,26 @@ What `process` returns becomes one message of the output topic, at time `t`, so 
 
 The kind of each result decides which views accept it, as for any other field. Two shapes are worth knowing: `{ x = {...}, y = {...} }`, two arrays of equal length, goes into an **XY curve** view (for example a spectrum, frequency against amplitude), and an array of equal-length arrays is a matrix for a **Heatmap** (for example a waterfall of spectra).
 
+### Several inputs
+
+A script can combine several fields of the same topic. Name them in `inputs`, and `process` gets one argument per name, in that order, then `t`:
+
+```lua
+inputs = {"a", "b"}
+accepts = "number"          -- applies to every input
+
+function process(a, b, t)
+  if dash.input_incomplete() then return nil end   -- a or b is missing
+  return a - b
+end
+```
+
+To run it, right-click the field for the first input (`a`), choose the script, and pick the field for `b` in the submenu. Only fields of the same topic, of a kind in `accepts`, are listed. The default output topic is named after the first field.
+
+* The values always come from the **same message**. A field that the message doesn't have, or that is `null`, is `nil`. Check with `dash.input_incomplete()` before computing: arithmetic on `nil` is an error, which stops the run. If all the inputs are missing, `process` isn't called.
+* [Buffered fields](#buffered-fields) are paired **by sample time**. Chunks of the same length in the same message match sample by sample; otherwise, the inputs with no sample at that time are `nil`.
+* If you change the number of `inputs` in a script, remove its runs and run it again.
+
 ## What a script can use
 
 Scripts run in a sandbox:
@@ -217,6 +237,8 @@ Scripts run in a sandbox:
 | `dash.window(n)` | A window of the last `n` samples, see below. |
 | `dash.quat_to_euler(q)` | `roll, pitch, yaw` in degrees (three values) from the quaternion `q = {qw, qx, qy, qz}`, normalised first. Yaw about z, then pitch about y, then roll about x. |
 | `dash.euler_to_quat(roll, pitch, yaw)` | The inverse: the unit quaternion `{qw, qx, qy, qz}` from angles in degrees. |
+| `dash.window_width` | Not a function: the timeline window, in seconds (`0` when it is *all*). See [Statistics over the timeline window](#statistics-over-the-timeline-window). |
+| `dash.input_incomplete()` | `true` when an input of the current call is `nil`. See [Several inputs](#several-inputs). |
 | `dash.parse_iso_date(s)` | The ISO 8601 date-time `s` (`2024-06-01T12:34:56.789Z`, with an offset, or with no zone for UTC) as UTC seconds since the epoch, or `nil`. A script run on a `$date` field gets the string. |
 
 For `dash.fft` and `dash.acf`, `t` and `v` must be arrays of numbers of equal length.
@@ -306,6 +328,26 @@ function process(q)
 end
 ```
 
+## Statistics over the timeline window
+
+A script can follow the **window** set in the Timeline, the span every view shows, through `dash.window_width`: its length in seconds, or `0` when the window is *all*. A run that reads it is **restarted whenever the window changes**, so the script can size its buffers to the window once, at its top level. Runs that never read it keep their state when you change the window.
+
+With `sig.stats{n}` from siglua, which keeps the statistics of the last `n` samples at a constant cost per sample, this gives statistics over exactly what the views show. `n` is in samples, so the script needs the sample rate of the field:
+
+```lua
+accepts = "number"
+local fs = 100                -- Hz: the sample rate of the field
+local w = dash.window_width   -- seconds; 0 when the window is "all"
+local st = w > 0 and sig.stats{ n = math.floor(w * fs + 0.5) } or sig.stats()
+
+function process(x, t)
+  st:push(x)
+  return { mean = st:mean(), std = st:std(), min = st:min(), max = st:max() }
+end
+```
+
+With the window at *all*, `sig.stats()` without `n` gives the statistics of every sample since the start. The installed `window_stats.lua` does the same, but measures the sample rate on the first 20 samples instead of taking it from the script, and works on arrays too.
+
 ## The installed examples
 
 | Script | Run it on | Computes | View |
@@ -316,7 +358,10 @@ end
 | `spectrogram.lua` | a number | `waterfall`: the last 64 spectra of 128 samples, as rows | Heatmap |
 | `fft_curve.lua` | a number | `spectrum`, as `{x, y}` | XY curve |
 | `autocorr.lua` | a number | `acf`, the autocorrelation against the lag in seconds, as `{x, y}` | XY curve |
+| `difference.lua` | two numbers of the same topic | `value`, the first minus the second | Time series |
 | `state_code.lua` | a string | `code`, the state as a number, and `seconds` spent in it | Time series, Histogram |
+| `window_stats.lua` | a number or an array | `mean`, `std`, `min`, `max` and `rms` over the timeline window | Time series, Readout |
+| `timestep.lua` | any field | `dt`, the time since the previous sample, and its `mean`, `stddev`, `min`, `max`, quartiles `q1` and `q3`, and mean `rate` in Hz over the timeline window | Time series, Readout |
 
 The folder also holds a `README.md` that sums up the contract and the `dash` library.
 
@@ -325,6 +370,75 @@ The folder also holds a `README.md` that sums up the contract and the `dash` lib
 * A script that doesn't load (a syntax error, no `process` function, an unknown kind in `accepts`) shows *error* and the message, with file and line, in the Scripts tab. It isn't offered in the menu until it is fixed.
 * An error inside `process`, or a call running more than about a million Lua instructions (an endless loop, say), stops that run and shows the message under it. Tick it again to retry with a fresh state, or fix the file: saving restarts its runs.
 * Scripts run in the dashboard's drawing loop. Check the time per call in the Scripts tab: at 1000 messages per second, 100 µs per call takes a tenth of the time.
+
+## From a script to an agent
+
+A script's results stay inside the dashboard. When other agents need them, or they must be computed with no dashboard open, move the script to the [Lua plugin](https://github.com/mads-net/lua_plugin){target="_blank"}, which runs Lua scripts as MADS agents and has the same `sig` library. The workflow is:
+
+1. **Prototype** in the dashboard: run the script on live data, plot its results, and tune it. Each save reloads it.
+2. **Port** it: add the function that the plugin calls, and replace any `dash` function.
+3. **Deploy** it as a filter agent, and plot the topic it publishes next to the prototype's `~` topic to compare them.
+
+Install the plugin with `mads package --install lua.plugin` (see [MADS packages](package.qmd)), or build it from its repository.
+
+### Porting the script
+
+The dashboard calls `process(x, t)` with the value of one field. The plugin calls `MADS:process()` for each message, with the whole message in `self.data`. So keep `process` as it is, and add a `MADS:process()` that takes the field from the message. This script, `lowpass_acc.lua`, runs in both:
+
+```lua
+-- Low-pass filter of a number: 4th order at 5 Hz, for data sampled at 100 Hz
+accepts = "number"
+local lp = sig.butter{ fc = 5, fs = 100, order = 4 }
+
+function process(x, t)
+  return { raw = x, lp = lp:push(x) }
+end
+
+-- Only in lua.plugin: the dashboard has no MADS table and skips this part
+if MADS then
+  function MADS:process()
+    local acc = self.data.acc
+    if not acc then return nil end       -- not in this message: publish nothing
+    return process(acc[1], self:time())  -- acc[0] in the Sources tree
+  end
+end
+```
+
+`self.data` follows the structure of the message: the keypath `/imu/temp/cpu` is `self.data.temp.cpu`. Array indices start from 1, so `/imu/acc[0]` is `self.data.acc[1]`. For a script with [several inputs](#several-inputs), take each field from `self.data` and pass them all to `process`.
+
+These are the differences to check:
+
+| In the dashboard | In the Lua plugin |
+|---|---|
+| `process` can return a single value, plotted as `value` | `MADS:process()` must return a table with named fields, or `nil` to publish nothing: wrap a single value as `{ value = v }` |
+| `t` comes from the topic's time base | `self:time()` is the message `timestamp`, in UTC seconds, or `nil` if there is none |
+| `dash.fft`, `dash.acf`, `dash.parse_iso_date` | `sig.amp`, `sig.acf`, `sig.time`; the first two take the sample rate instead of the times |
+| `dash.window` | `sig.stats{n = ...}` for running statistics, `sig.stft` for spectra, or a Lua table of your own |
+| `dash.window_width` | none: set a fixed length in the script |
+| `dash.input_incomplete()` | compare each field with `nil` |
+| `dash.quat_to_euler`, `dash.euler_to_quat` | none: write the formulas in the script |
+| [buffered fields](#buffered-fields) call `process` once per sample | one call per message, with the whole chunk: loop over it |
+| an error stops the run | the error is printed on the agent's terminal |
+
+### Running the agent
+
+Add a section for the agent to `mads.ini`, with the topic to read and the script to run:
+
+```ini
+[imu_lowpass]
+sub_topic = ["imu"]
+script_file = "/path/to/lowpass_acc.lua"
+```
+
+Then start it, using the section name as the agent name:
+
+```sh
+mads filter lua.plugin -n imu_lowpass
+```
+
+The agent publishes on its own topic, `imu_lowpass`, unless you set `pub_topic`. The plugin puts the script's results under `payload`, so in the dashboard they are `/imu_lowpass/payload/raw` and `/imu_lowpass/payload/lp`. The dashboard shows them as any other field, provided that it subscribes to that topic.
+
+From version 3.1.0 of the plugin, `hot_reload = true` in the same section reloads the script when you save it, as the dashboard does. The same plugin also runs scripts as sources and sinks: see [its README](https://github.com/mads-net/lua_plugin){target="_blank"}.
 
 # Layouts, session and export
 
@@ -337,6 +451,19 @@ On exit, the dashboard saves the **session**: the views and their options, the d
 **File → Save layout…** saves the same things to a JSON file of your choice. Load one with **File → Load layout…**, or at start with `--layout FILE`, to keep different setups for different experiments. **File → Reset saved settings…** deletes the session and the list of script folders, so the next start uses the defaults.
 
 **File → Export HDF5** saves the buffered data, the whole session or just the timeline window, derived `~` topics included. There is one group per keypath, with a `t` dataset (times in seconds) and a `value` dataset. For a permanent record of a whole experiment, use the [HDF5 logger](hdf5.qmd) agent instead.
+
+## Browsing and exporting HDF5 files
+
+[**h5grab**](https://github.com/pbosetti/h5grab){target="_blank"} is a terminal tool to browse HDF5 files and export their tables as CSV or JSON. It reads each numeric or string field of a dashboard export as a table with the columns `t` and `value`:
+
+```sh
+h5grab session.h5                                 # interactive browser
+h5grab ls session.h5 --tables                     # list what can be exported
+h5grab export session.h5 /imu/temp/cpu -o cpu.csv # one field
+h5grab export session.h5 --all -f csv -d out/     # every field, one file each
+```
+
+For an array field such as `/imu/acc`, the times and the values are two separate tables, `/imu/acc/t` and `/imu/acc/value`. Its elements, such as `/imu/acc[0]`, have both columns. h5grab also opens the files written by the HDF5 logger. See [its repository](https://github.com/pbosetti/h5grab){target="_blank"} for how to install it and for all its options.
 
 # Troubleshooting
 
