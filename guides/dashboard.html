@@ -382,17 +382,29 @@ cookieconsent.run({
   <ul class="collapse">
   <li><a href="#running-a-script" id="toc-running-a-script" class="nav-link" data-scroll-target="#running-a-script">Running a script</a></li>
   <li><a href="#script-folders" id="toc-script-folders" class="nav-link" data-scroll-target="#script-folders">Script folders</a></li>
-  <li><a href="#the-script-contract" id="toc-the-script-contract" class="nav-link" data-scroll-target="#the-script-contract">The script contract</a></li>
+  <li><a href="#the-script-contract" id="toc-the-script-contract" class="nav-link" data-scroll-target="#the-script-contract">The script contract</a>
+  <ul class="collapse">
+  <li><a href="#several-inputs" id="toc-several-inputs" class="nav-link" data-scroll-target="#several-inputs">Several inputs</a></li>
+  </ul></li>
   <li><a href="#what-a-script-can-use" id="toc-what-a-script-can-use" class="nav-link" data-scroll-target="#what-a-script-can-use">What a script can use</a>
   <ul class="collapse">
   <li><a href="#the-dash-library" id="toc-the-dash-library" class="nav-link" data-scroll-target="#the-dash-library">The <code>dash</code> library</a></li>
   <li><a href="#the-sig-library" id="toc-the-sig-library" class="nav-link" data-scroll-target="#the-sig-library">The <code>sig</code> library</a></li>
   </ul></li>
   <li><a href="#examples" id="toc-examples" class="nav-link" data-scroll-target="#examples">Examples</a></li>
+  <li><a href="#statistics-over-the-timeline-window" id="toc-statistics-over-the-timeline-window" class="nav-link" data-scroll-target="#statistics-over-the-timeline-window">Statistics over the timeline window</a></li>
   <li><a href="#the-installed-examples" id="toc-the-installed-examples" class="nav-link" data-scroll-target="#the-installed-examples">The installed examples</a></li>
   <li><a href="#when-a-script-fails" id="toc-when-a-script-fails" class="nav-link" data-scroll-target="#when-a-script-fails">When a script fails</a></li>
+  <li><a href="#from-a-script-to-an-agent" id="toc-from-a-script-to-an-agent" class="nav-link" data-scroll-target="#from-a-script-to-an-agent">From a script to an agent</a>
+  <ul class="collapse">
+  <li><a href="#porting-the-script" id="toc-porting-the-script" class="nav-link" data-scroll-target="#porting-the-script">Porting the script</a></li>
+  <li><a href="#running-the-agent" id="toc-running-the-agent" class="nav-link" data-scroll-target="#running-the-agent">Running the agent</a></li>
   </ul></li>
-  <li><a href="#layouts-session-and-export" id="toc-layouts-session-and-export" class="nav-link" data-scroll-target="#layouts-session-and-export">Layouts, session and export</a></li>
+  </ul></li>
+  <li><a href="#layouts-session-and-export" id="toc-layouts-session-and-export" class="nav-link" data-scroll-target="#layouts-session-and-export">Layouts, session and export</a>
+  <ul class="collapse">
+  <li><a href="#browsing-and-exporting-hdf5-files" id="toc-browsing-and-exporting-hdf5-files" class="nav-link" data-scroll-target="#browsing-and-exporting-hdf5-files">Browsing and exporting HDF5 files</a></li>
+  </ul></li>
   <li><a href="#troubleshooting" id="toc-troubleshooting" class="nav-link" data-scroll-target="#troubleshooting">Troubleshooting</a></li>
   </ul>
 </nav>
@@ -442,7 +454,7 @@ cookieconsent.run({
     <div>
     <div class="quarto-title-meta-heading">Modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date-modified">December 16, 2026</p>
+      <p class="date-modified">December 23, 2026</p>
     </div>
   </div>
     
@@ -606,7 +618,7 @@ Important
 </tr>
 <tr class="odd">
 <td><strong>XY curve</strong></td>
-<td>One curve from two arrays of equal length, such as <code>{"x": [...], "y": [...]}</code>. Right-click the parent node (<code>xy</code>) to create it.</td>
+<td>One or more curves, each from two arrays of equal length, such as <code>{"x": [...], "y": [...]}</code>. Right-click the parent node (<code>xy</code>) to create it, and other such nodes to add their curves with <strong>Add to XY curve</strong>.</td>
 </tr>
 <tr class="even">
 <td><strong>Histogram</strong></td>
@@ -676,13 +688,13 @@ Note
 </section>
 <section id="scripts" class="level1">
 <h1>Scripts</h1>
-<p>A script is a small <a href="https://www.lua.org/manual/5.4/" target="_blank">Lua 5.4</a> file that computes new data from <strong>one field</strong>: a filtered signal, Euler angles from a quaternion, a spectrum, a running statistic. You run a script on a field from the Sources tree, much as you open a view on it. Its results appear in the Sources tree as a <strong>derived topic</strong>, whose name starts with <code>~</code>, and every view can plot them. Derived topics are saved in HDF5 exports too. Nothing is sent to the broker.</p>
-<p>The same script can run on several fields at once: each run has its own output topic and its own state. Scripts are for quick, light processing inside the dashboard. For heavy work (NumPy, machine learning) or results that other agents need, write a MADS <a href="../guides/plugins.html">filter</a> instead, and plot the topic it publishes.</p>
+<p>A script is a small <a href="https://www.lua.org/manual/5.4/" target="_blank">Lua 5.4</a> file that computes new data from <strong>one field</strong>, or from <a href="#several-inputs">several fields of the same message</a>: a filtered signal, Euler angles from a quaternion, a spectrum, a running statistic. You run a script on a field from the Sources tree, much as you open a view on it. Its results appear in the Sources tree as a <strong>derived topic</strong>, whose name starts with <code>~</code>, and every view can plot them. Derived topics are saved in HDF5 exports too. Nothing is sent to the broker.</p>
+<p>The same script can run on several fields at once: each run has its own output topic and its own state. Scripts are for quick, light processing inside the dashboard. For heavy work (NumPy, machine learning) or results that other agents need, write a MADS <a href="../guides/plugins.html">filter</a> instead, and plot the topic it publishes. A script that proves useful can also <a href="#from-a-script-to-an-agent">become an agent</a> itself, with few changes.</p>
 <section id="running-a-script" class="level2">
 <h2 class="anchored" data-anchor-id="running-a-script">Running a script</h2>
 <ol type="1">
 <li>Right-click a field in the Sources tree and choose <strong>Run script ▸ <em>script</em></strong>. The menu lists only the scripts that accept the field’s kind.</li>
-<li>The submenu shows the <strong>output topic</strong>, <code>~&lt;script&gt;:&lt;topic&gt;.&lt;field&gt;</code> by default (for example <code>~smooth:imu.acc</code>). Edit it if you like, then click <strong>Run</strong> or press Enter.</li>
+<li>The submenu shows the <strong>output topic</strong>, <code>~&lt;script&gt;:&lt;topic&gt;.&lt;field&gt;</code> by default (for example <code>~smooth:imu.acc</code>). Edit it if you like, then click <strong>Run</strong> or press Enter. A script with <a href="#several-inputs">several inputs</a> also shows one list per further input: pick a field in each to enable <strong>Run</strong>.</li>
 <li>The run starts at once, and its topic appears in the Sources tree.</li>
 </ol>
 <p>The <strong>Scripts</strong> tab lists the script folders, the scripts in each, and the runs of each script, with:</p>
@@ -761,6 +773,23 @@ Tip
 </tbody>
 </table>
 <p>The kind of each result decides which views accept it, as for any other field. Two shapes are worth knowing: <code>{ x = {...}, y = {...} }</code>, two arrays of equal length, goes into an <strong>XY curve</strong> view (for example a spectrum, frequency against amplitude), and an array of equal-length arrays is a matrix for a <strong>Heatmap</strong> (for example a waterfall of spectra).</p>
+<section id="several-inputs" class="level3">
+<h3 class="anchored" data-anchor-id="several-inputs">Several inputs</h3>
+<p>A script can combine several fields of the same topic. Name them in <code>inputs</code>, and <code>process</code> gets one argument per name, in that order, then <code>t</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode lua code-with-copy"><code class="sourceCode lua"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="va">inputs</span> <span class="op">=</span> <span class="op">{</span><span class="st">"a"</span><span class="op">,</span> <span class="st">"b"</span><span class="op">}</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="va">accepts</span> <span class="op">=</span> <span class="st">"number"</span>          <span class="co">-- applies to every input</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> process<span class="op">(</span><span class="va">a</span><span class="op">,</span> <span class="va">b</span><span class="op">,</span> <span class="va">t</span><span class="op">)</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="va">dash</span><span class="op">.</span>input_incomplete<span class="op">()</span> <span class="cf">then</span> <span class="cf">return</span> <span class="kw">nil</span> <span class="cf">end</span>   <span class="co">-- a or b is missing</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="va">a</span> <span class="op">-</span> <span class="va">b</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>To run it, right-click the field for the first input (<code>a</code>), choose the script, and pick the field for <code>b</code> in the submenu. Only fields of the same topic, of a kind in <code>accepts</code>, are listed. The default output topic is named after the first field.</p>
+<ul>
+<li>The values always come from the <strong>same message</strong>. A field that the message doesn’t have, or that is <code>null</code>, is <code>nil</code>. Check with <code>dash.input_incomplete()</code> before computing: arithmetic on <code>nil</code> is an error, which stops the run. If all the inputs are missing, <code>process</code> isn’t called.</li>
+<li><a href="#buffered-fields">Buffered fields</a> are paired <strong>by sample time</strong>. Chunks of the same length in the same message match sample by sample; otherwise, the inputs with no sample at that time are <code>nil</code>.</li>
+<li>If you change the number of <code>inputs</code> in a script, remove its runs and run it again.</li>
+</ul>
+</section>
 </section>
 <section id="what-a-script-can-use" class="level2">
 <h2 class="anchored" data-anchor-id="what-a-script-can-use">What a script can use</h2>
@@ -773,10 +802,6 @@ Tip
 <section id="the-dash-library" class="level3">
 <h3 class="anchored" data-anchor-id="the-dash-library">The <code>dash</code> library</h3>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
 <thead>
 <tr class="header">
 <th>Function</th>
@@ -803,6 +828,14 @@ Tip
 <tr class="odd">
 <td><code>dash.euler_to_quat(roll, pitch, yaw)</code></td>
 <td>The inverse: the unit quaternion <code>{qw, qx, qy, qz}</code> from angles in degrees.</td>
+</tr>
+<tr class="even">
+<td><code>dash.window_width</code></td>
+<td>Not a function: the timeline window, in seconds (<code>0</code> when it is <em>all</em>). See <a href="#statistics-over-the-timeline-window">Statistics over the timeline window</a>.</td>
+</tr>
+<tr class="odd">
+<td><code>dash.input_incomplete()</code></td>
+<td><code>true</code> when an input of the current call is <code>nil</code>. See <a href="#several-inputs">Several inputs</a>.</td>
 </tr>
 <tr class="even">
 <td><code>dash.parse_iso_date(s)</code></td>
@@ -859,53 +892,68 @@ Tip
 <section id="examples" class="level2">
 <h2 class="anchored" data-anchor-id="examples">Examples</h2>
 <p><strong>Magnitude of a vector.</strong> Run it on <code>acc</code>; the result is a number, at <code>/&lt;output topic&gt;/value</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode lua code-with-copy"><code class="sourceCode lua"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="va">accepts</span> <span class="op">=</span> <span class="st">"array"</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> process<span class="op">(</span><span class="va">a</span><span class="op">)</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">local</span> <span class="va">s</span> <span class="op">=</span> <span class="dv">0</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> <span class="va">i</span> <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> <span class="op">#</span><span class="va">a</span> <span class="cf">do</span> <span class="va">s</span> <span class="op">=</span> <span class="va">s</span> <span class="op">+</span> <span class="va">a</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">^</span> <span class="dv">2</span> <span class="cf">end</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">math.sqrt</span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode lua code-with-copy"><code class="sourceCode lua"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="va">accepts</span> <span class="op">=</span> <span class="st">"array"</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> process<span class="op">(</span><span class="va">a</span><span class="op">)</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">local</span> <span class="va">s</span> <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> <span class="va">i</span> <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> <span class="op">#</span><span class="va">a</span> <span class="cf">do</span> <span class="va">s</span> <span class="op">=</span> <span class="va">s</span> <span class="op">+</span> <span class="va">a</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">^</span> <span class="dv">2</span> <span class="cf">end</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">math.sqrt</span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>RMS over the last second.</strong> At 100 Hz, a window of 100 samples. The script returns <code>nil</code> until the window is full:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode lua code-with-copy"><code class="sourceCode lua"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="va">accepts</span> <span class="op">=</span> <span class="st">"number"</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">n</span> <span class="op">=</span> <span class="dv">100</span>            <span class="co">-- samples in the window</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">w</span> <span class="op">=</span> <span class="va">dash</span><span class="op">.</span>window<span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> process<span class="op">(</span><span class="va">x</span><span class="op">,</span> <span class="va">t</span><span class="op">)</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="va">w</span><span class="op">:</span>push<span class="op">(</span><span class="va">t</span><span class="op">,</span> <span class="va">x</span><span class="op">)</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="kw">not</span> <span class="va">w</span><span class="op">:</span>full<span class="op">()</span> <span class="cf">then</span> <span class="cf">return</span> <span class="kw">nil</span> <span class="cf">end</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="kw">local</span> <span class="va">s</span> <span class="op">=</span> <span class="dv">0</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> <span class="cn">_</span><span class="op">,</span> <span class="va">v</span> <span class="kw">in</span> <span class="fu">ipairs</span><span class="op">(</span><span class="va">w</span><span class="op">:</span>values<span class="op">())</span> <span class="cf">do</span> <span class="va">s</span> <span class="op">=</span> <span class="va">s</span> <span class="op">+</span> <span class="va">v</span> <span class="op">*</span> <span class="va">v</span> <span class="cf">end</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="op">{</span> <span class="va">rms</span> <span class="op">=</span> <span class="fu">math.sqrt</span><span class="op">(</span><span class="va">s</span> <span class="op">/</span> <span class="va">n</span><span class="op">)</span> <span class="op">}</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Live spectrum.</strong> The spectrum of the last 128 samples, computed every 16 samples. Plot <code>spectrum</code> in an <em>XY curve</em> view:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode lua code-with-copy"><code class="sourceCode lua"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="va">accepts</span> <span class="op">=</span> <span class="st">"number"</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">w</span> <span class="op">=</span> <span class="va">dash</span><span class="op">.</span>window<span class="op">(</span><span class="dv">128</span><span class="op">)</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> process<span class="op">(</span><span class="va">x</span><span class="op">,</span> <span class="va">t</span><span class="op">)</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="va">w</span><span class="op">:</span>push<span class="op">(</span><span class="va">t</span><span class="op">,</span> <span class="va">x</span><span class="op">)</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="kw">not</span> <span class="va">w</span><span class="op">:</span>full<span class="op">()</span> <span class="kw">or</span> <span class="va">w</span><span class="op">:</span>count<span class="op">()</span> <span class="op">%</span> <span class="dv">16</span> <span class="op">~=</span> <span class="dv">0</span> <span class="cf">then</span> <span class="cf">return</span> <span class="kw">nil</span> <span class="cf">end</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">local</span> <span class="va">s</span> <span class="op">=</span> <span class="va">dash</span><span class="op">.</span>fft<span class="op">(</span><span class="va">w</span><span class="op">:</span>times<span class="op">(),</span> <span class="va">w</span><span class="op">:</span>values<span class="op">())</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="op">{</span> <span class="va">spectrum</span> <span class="op">=</span> <span class="op">{</span> <span class="va">x</span> <span class="op">=</span> <span class="va">s</span><span class="op">.</span><span class="va">f</span><span class="op">,</span> <span class="va">y</span> <span class="op">=</span> <span class="va">s</span><span class="op">.</span><span class="va">amp</span> <span class="op">}</span> <span class="op">}</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Butterworth low-pass with <code>sig</code>.</strong> A 4th-order filter at 5 Hz, for data sampled at 100 Hz. Plot <code>lp</code> and <code>raw</code> in the same <em>Time series</em>:</p>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">n</span> <span class="op">=</span> <span class="dv">100</span>            <span class="co">-- samples in the window</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">w</span> <span class="op">=</span> <span class="va">dash</span><span class="op">.</span>window<span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> process<span class="op">(</span><span class="va">x</span><span class="op">,</span> <span class="va">t</span><span class="op">)</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="va">w</span><span class="op">:</span>push<span class="op">(</span><span class="va">t</span><span class="op">,</span> <span class="va">x</span><span class="op">)</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="kw">not</span> <span class="va">w</span><span class="op">:</span>full<span class="op">()</span> <span class="cf">then</span> <span class="cf">return</span> <span class="kw">nil</span> <span class="cf">end</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="kw">local</span> <span class="va">s</span> <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> <span class="cn">_</span><span class="op">,</span> <span class="va">v</span> <span class="kw">in</span> <span class="fu">ipairs</span><span class="op">(</span><span class="va">w</span><span class="op">:</span>values<span class="op">())</span> <span class="cf">do</span> <span class="va">s</span> <span class="op">=</span> <span class="va">s</span> <span class="op">+</span> <span class="va">v</span> <span class="op">*</span> <span class="va">v</span> <span class="cf">end</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="op">{</span> <span class="va">rms</span> <span class="op">=</span> <span class="fu">math.sqrt</span><span class="op">(</span><span class="va">s</span> <span class="op">/</span> <span class="va">n</span><span class="op">)</span> <span class="op">}</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Live spectrum.</strong> The spectrum of the last 128 samples, computed every 16 samples. Plot <code>spectrum</code> in an <em>XY curve</em> view:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode lua code-with-copy"><code class="sourceCode lua"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="va">accepts</span> <span class="op">=</span> <span class="st">"number"</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">f</span> <span class="op">=</span> <span class="va">sig</span><span class="op">.</span>butter<span class="op">{</span> <span class="va">fc</span> <span class="op">=</span> <span class="dv">5</span><span class="op">,</span> <span class="va">fs</span> <span class="op">=</span> <span class="dv">100</span><span class="op">,</span> <span class="va">order</span> <span class="op">=</span> <span class="dv">4</span> <span class="op">}</span>   <span class="co">-- cut-off and sampling, Hz</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">stats</span> <span class="op">=</span> <span class="va">sig</span><span class="op">.</span>stats<span class="op">()</span>                              <span class="co">-- running statistics</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> process<span class="op">(</span><span class="va">x</span><span class="op">,</span> <span class="va">t</span><span class="op">)</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="va">stats</span><span class="op">:</span>push<span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="op">{</span> <span class="va">raw</span> <span class="op">=</span> <span class="va">x</span><span class="op">,</span> <span class="va">lp</span> <span class="op">=</span> <span class="va">f</span><span class="op">:</span>push<span class="op">(</span><span class="va">x</span><span class="op">),</span> <span class="va">mean</span> <span class="op">=</span> <span class="va">stats</span><span class="op">:</span>mean<span class="op">()</span> <span class="op">}</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Orientation of a pose.</strong> Run it on a quaternion <code>[qw, qx, qy, qz]</code>, and print the yaw for a quick check in the Scripts tab:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode lua code-with-copy"><code class="sourceCode lua"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="va">accepts</span> <span class="op">=</span> <span class="st">"array"</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> process<span class="op">(</span><span class="va">q</span><span class="op">)</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="op">#</span><span class="va">q</span> <span class="op">~=</span> <span class="dv">4</span> <span class="cf">then</span> <span class="cf">return</span> <span class="kw">nil</span> <span class="cf">end</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">local</span> <span class="va">roll</span><span class="op">,</span> <span class="va">pitch</span><span class="op">,</span> <span class="va">yaw</span> <span class="op">=</span> <span class="va">dash</span><span class="op">.</span>quat_to_euler<span class="op">(</span><span class="va">q</span><span class="op">)</span></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span><span class="op">(</span><span class="fu">string.format</span><span class="op">(</span><span class="st">"yaw %.1f deg"</span><span class="op">,</span> <span class="va">yaw</span><span class="op">))</span></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="op">{</span> <span class="va">roll</span> <span class="op">=</span> <span class="va">roll</span><span class="op">,</span> <span class="va">pitch</span> <span class="op">=</span> <span class="va">pitch</span><span class="op">,</span> <span class="va">yaw</span> <span class="op">=</span> <span class="va">yaw</span> <span class="op">}</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">w</span> <span class="op">=</span> <span class="va">dash</span><span class="op">.</span>window<span class="op">(</span><span class="dv">128</span><span class="op">)</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> process<span class="op">(</span><span class="va">x</span><span class="op">,</span> <span class="va">t</span><span class="op">)</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="va">w</span><span class="op">:</span>push<span class="op">(</span><span class="va">t</span><span class="op">,</span> <span class="va">x</span><span class="op">)</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="kw">not</span> <span class="va">w</span><span class="op">:</span>full<span class="op">()</span> <span class="kw">or</span> <span class="va">w</span><span class="op">:</span>count<span class="op">()</span> <span class="op">%</span> <span class="dv">16</span> <span class="op">~=</span> <span class="dv">0</span> <span class="cf">then</span> <span class="cf">return</span> <span class="kw">nil</span> <span class="cf">end</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">local</span> <span class="va">s</span> <span class="op">=</span> <span class="va">dash</span><span class="op">.</span>fft<span class="op">(</span><span class="va">w</span><span class="op">:</span>times<span class="op">(),</span> <span class="va">w</span><span class="op">:</span>values<span class="op">())</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="op">{</span> <span class="va">spectrum</span> <span class="op">=</span> <span class="op">{</span> <span class="va">x</span> <span class="op">=</span> <span class="va">s</span><span class="op">.</span><span class="va">f</span><span class="op">,</span> <span class="va">y</span> <span class="op">=</span> <span class="va">s</span><span class="op">.</span><span class="va">amp</span> <span class="op">}</span> <span class="op">}</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Butterworth low-pass with <code>sig</code>.</strong> A 4th-order filter at 5 Hz, for data sampled at 100 Hz. Plot <code>lp</code> and <code>raw</code> in the same <em>Time series</em>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode lua code-with-copy"><code class="sourceCode lua"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="va">accepts</span> <span class="op">=</span> <span class="st">"number"</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">f</span> <span class="op">=</span> <span class="va">sig</span><span class="op">.</span>butter<span class="op">{</span> <span class="va">fc</span> <span class="op">=</span> <span class="dv">5</span><span class="op">,</span> <span class="va">fs</span> <span class="op">=</span> <span class="dv">100</span><span class="op">,</span> <span class="va">order</span> <span class="op">=</span> <span class="dv">4</span> <span class="op">}</span>   <span class="co">-- cut-off and sampling, Hz</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">stats</span> <span class="op">=</span> <span class="va">sig</span><span class="op">.</span>stats<span class="op">()</span>                              <span class="co">-- running statistics</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> process<span class="op">(</span><span class="va">x</span><span class="op">,</span> <span class="va">t</span><span class="op">)</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="va">stats</span><span class="op">:</span>push<span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="op">{</span> <span class="va">raw</span> <span class="op">=</span> <span class="va">x</span><span class="op">,</span> <span class="va">lp</span> <span class="op">=</span> <span class="va">f</span><span class="op">:</span>push<span class="op">(</span><span class="va">x</span><span class="op">),</span> <span class="va">mean</span> <span class="op">=</span> <span class="va">stats</span><span class="op">:</span>mean<span class="op">()</span> <span class="op">}</span></span>
 <span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Orientation of a pose.</strong> Run it on a quaternion <code>[qw, qx, qy, qz]</code>, and print the yaw for a quick check in the Scripts tab:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode lua code-with-copy"><code class="sourceCode lua"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="va">accepts</span> <span class="op">=</span> <span class="st">"array"</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> process<span class="op">(</span><span class="va">q</span><span class="op">)</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="op">#</span><span class="va">q</span> <span class="op">~=</span> <span class="dv">4</span> <span class="cf">then</span> <span class="cf">return</span> <span class="kw">nil</span> <span class="cf">end</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">local</span> <span class="va">roll</span><span class="op">,</span> <span class="va">pitch</span><span class="op">,</span> <span class="va">yaw</span> <span class="op">=</span> <span class="va">dash</span><span class="op">.</span>quat_to_euler<span class="op">(</span><span class="va">q</span><span class="op">)</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span><span class="op">(</span><span class="fu">string.format</span><span class="op">(</span><span class="st">"yaw %.1f deg"</span><span class="op">,</span> <span class="va">yaw</span><span class="op">))</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="op">{</span> <span class="va">roll</span> <span class="op">=</span> <span class="va">roll</span><span class="op">,</span> <span class="va">pitch</span> <span class="op">=</span> <span class="va">pitch</span><span class="op">,</span> <span class="va">yaw</span> <span class="op">=</span> <span class="va">yaw</span> <span class="op">}</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="statistics-over-the-timeline-window" class="level2">
+<h2 class="anchored" data-anchor-id="statistics-over-the-timeline-window">Statistics over the timeline window</h2>
+<p>A script can follow the <strong>window</strong> set in the Timeline, the span every view shows, through <code>dash.window_width</code>: its length in seconds, or <code>0</code> when the window is <em>all</em>. A run that reads it is <strong>restarted whenever the window changes</strong>, so the script can size its buffers to the window once, at its top level. Runs that never read it keep their state when you change the window.</p>
+<p>With <code>sig.stats{n}</code> from siglua, which keeps the statistics of the last <code>n</code> samples at a constant cost per sample, this gives statistics over exactly what the views show. <code>n</code> is in samples, so the script needs the sample rate of the field:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode lua code-with-copy"><code class="sourceCode lua"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="va">accepts</span> <span class="op">=</span> <span class="st">"number"</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">fs</span> <span class="op">=</span> <span class="dv">100</span>                <span class="co">-- Hz: the sample rate of the field</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">w</span> <span class="op">=</span> <span class="va">dash</span><span class="op">.</span><span class="va">window_width</span>   <span class="co">-- seconds; 0 when the window is "all"</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">st</span> <span class="op">=</span> <span class="va">w</span> <span class="op">&gt;</span> <span class="dv">0</span> <span class="kw">and</span> <span class="va">sig</span><span class="op">.</span>stats<span class="op">{</span> <span class="va">n</span> <span class="op">=</span> <span class="fu">math.floor</span><span class="op">(</span><span class="va">w</span> <span class="op">*</span> <span class="va">fs</span> <span class="op">+</span> <span class="dv">0.5</span><span class="op">)</span> <span class="op">}</span> <span class="kw">or</span> <span class="va">sig</span><span class="op">.</span>stats<span class="op">()</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> process<span class="op">(</span><span class="va">x</span><span class="op">,</span> <span class="va">t</span><span class="op">)</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="va">st</span><span class="op">:</span>push<span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="op">{</span> <span class="va">mean</span> <span class="op">=</span> <span class="va">st</span><span class="op">:</span>mean<span class="op">(),</span> <span class="va">std</span> <span class="op">=</span> <span class="va">st</span><span class="op">:</span>std<span class="op">(),</span> <span class="va">min</span> <span class="op">=</span> <span class="va">st</span><span class="op">:</span>min<span class="op">(),</span> <span class="va">max</span> <span class="op">=</span> <span class="va">st</span><span class="op">:</span>max<span class="op">()</span> <span class="op">}</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>With the window at <em>all</em>, <code>sig.stats()</code> without <code>n</code> gives the statistics of every sample since the start. The installed <code>window_stats.lua</code> does the same, but measures the sample rate on the first 20 samples instead of taking it from the script, and works on arrays too.</p>
 </section>
 <section id="the-installed-examples" class="level2">
 <h2 class="anchored" data-anchor-id="the-installed-examples">The installed examples</h2>
@@ -962,10 +1010,28 @@ Tip
 <td>XY curve</td>
 </tr>
 <tr class="odd">
+<td><code>difference.lua</code></td>
+<td>two numbers of the same topic</td>
+<td><code>value</code>, the first minus the second</td>
+<td>Time series</td>
+</tr>
+<tr class="even">
 <td><code>state_code.lua</code></td>
 <td>a string</td>
 <td><code>code</code>, the state as a number, and <code>seconds</code> spent in it</td>
 <td>Time series, Histogram</td>
+</tr>
+<tr class="odd">
+<td><code>window_stats.lua</code></td>
+<td>a number or an array</td>
+<td><code>mean</code>, <code>std</code>, <code>min</code>, <code>max</code> and <code>rms</code> over the timeline window</td>
+<td>Time series, Readout</td>
+</tr>
+<tr class="even">
+<td><code>timestep.lua</code></td>
+<td>any field</td>
+<td><code>dt</code>, the time since the previous sample, and its <code>mean</code>, <code>stddev</code>, <code>min</code>, <code>max</code>, quartiles <code>q1</code> and <code>q3</code>, and mean <code>rate</code> in Hz over the timeline window</td>
+<td>Time series, Readout</td>
 </tr>
 </tbody>
 </table>
@@ -979,6 +1045,95 @@ Tip
 <li>Scripts run in the dashboard’s drawing loop. Check the time per call in the Scripts tab: at 1000 messages per second, 100 µs per call takes a tenth of the time.</li>
 </ul>
 </section>
+<section id="from-a-script-to-an-agent" class="level2">
+<h2 class="anchored" data-anchor-id="from-a-script-to-an-agent">From a script to an agent</h2>
+<p>A script’s results stay inside the dashboard. When other agents need them, or they must be computed with no dashboard open, move the script to the <a href="https://github.com/mads-net/lua_plugin" target="_blank">Lua plugin</a>, which runs Lua scripts as MADS agents and has the same <code>sig</code> library. The workflow is:</p>
+<ol type="1">
+<li><strong>Prototype</strong> in the dashboard: run the script on live data, plot its results, and tune it. Each save reloads it.</li>
+<li><strong>Port</strong> it: add the function that the plugin calls, and replace any <code>dash</code> function.</li>
+<li><strong>Deploy</strong> it as a filter agent, and plot the topic it publishes next to the prototype’s <code>~</code> topic to compare them.</li>
+</ol>
+<p>Install the plugin with <code>mads package --install lua.plugin</code> (see <a href="../guides/package.html">MADS packages</a>), or build it from its repository.</p>
+<section id="porting-the-script" class="level3">
+<h3 class="anchored" data-anchor-id="porting-the-script">Porting the script</h3>
+<p>The dashboard calls <code>process(x, t)</code> with the value of one field. The plugin calls <code>MADS:process()</code> for each message, with the whole message in <code>self.data</code>. So keep <code>process</code> as it is, and add a <code>MADS:process()</code> that takes the field from the message. This script, <code>lowpass_acc.lua</code>, runs in both:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode lua code-with-copy"><code class="sourceCode lua"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Low-pass filter of a number: 4th order at 5 Hz, for data sampled at 100 Hz</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="va">accepts</span> <span class="op">=</span> <span class="st">"number"</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">lp</span> <span class="op">=</span> <span class="va">sig</span><span class="op">.</span>butter<span class="op">{</span> <span class="va">fc</span> <span class="op">=</span> <span class="dv">5</span><span class="op">,</span> <span class="va">fs</span> <span class="op">=</span> <span class="dv">100</span><span class="op">,</span> <span class="va">order</span> <span class="op">=</span> <span class="dv">4</span> <span class="op">}</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> process<span class="op">(</span><span class="va">x</span><span class="op">,</span> <span class="va">t</span><span class="op">)</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="op">{</span> <span class="va">raw</span> <span class="op">=</span> <span class="va">x</span><span class="op">,</span> <span class="va">lp</span> <span class="op">=</span> <span class="va">lp</span><span class="op">:</span>push<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">}</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="co">-- Only in lua.plugin: the dashboard has no MADS table and skips this part</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="cn">MADS</span> <span class="cf">then</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="cn">MADS</span><span class="op">:</span>process<span class="op">()</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">local</span> <span class="va">acc</span> <span class="op">=</span> <span class="va">self</span><span class="op">.</span><span class="va">data</span><span class="op">.</span><span class="va">acc</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> <span class="va">acc</span> <span class="cf">then</span> <span class="cf">return</span> <span class="kw">nil</span> <span class="cf">end</span>       <span class="co">-- not in this message: publish nothing</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> process<span class="op">(</span><span class="va">acc</span><span class="op">[</span><span class="dv">1</span><span class="op">],</span> <span class="va">self</span><span class="op">:</span>time<span class="op">())</span>  <span class="co">-- acc[0] in the Sources tree</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>  <span class="kw">end</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>self.data</code> follows the structure of the message: the keypath <code>/imu/temp/cpu</code> is <code>self.data.temp.cpu</code>. Array indices start from 1, so <code>/imu/acc[0]</code> is <code>self.data.acc[1]</code>. For a script with <a href="#several-inputs">several inputs</a>, take each field from <code>self.data</code> and pass them all to <code>process</code>.</p>
+<p>These are the differences to check:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>In the dashboard</th>
+<th>In the Lua plugin</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>process</code> can return a single value, plotted as <code>value</code></td>
+<td><code>MADS:process()</code> must return a table with named fields, or <code>nil</code> to publish nothing: wrap a single value as <code>{ value = v }</code></td>
+</tr>
+<tr class="even">
+<td><code>t</code> comes from the topic’s time base</td>
+<td><code>self:time()</code> is the message <code>timestamp</code>, in UTC seconds, or <code>nil</code> if there is none</td>
+</tr>
+<tr class="odd">
+<td><code>dash.fft</code>, <code>dash.acf</code>, <code>dash.parse_iso_date</code></td>
+<td><code>sig.amp</code>, <code>sig.acf</code>, <code>sig.time</code>; the first two take the sample rate instead of the times</td>
+</tr>
+<tr class="even">
+<td><code>dash.window</code></td>
+<td><code>sig.stats{n = ...}</code> for running statistics, <code>sig.stft</code> for spectra, or a Lua table of your own</td>
+</tr>
+<tr class="odd">
+<td><code>dash.window_width</code></td>
+<td>none: set a fixed length in the script</td>
+</tr>
+<tr class="even">
+<td><code>dash.input_incomplete()</code></td>
+<td>compare each field with <code>nil</code></td>
+</tr>
+<tr class="odd">
+<td><code>dash.quat_to_euler</code>, <code>dash.euler_to_quat</code></td>
+<td>none: write the formulas in the script</td>
+</tr>
+<tr class="even">
+<td><a href="#buffered-fields">buffered fields</a> call <code>process</code> once per sample</td>
+<td>one call per message, with the whole chunk: loop over it</td>
+</tr>
+<tr class="odd">
+<td>an error stops the run</td>
+<td>the error is printed on the agent’s terminal</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="running-the-agent" class="level3">
+<h3 class="anchored" data-anchor-id="running-the-agent">Running the agent</h3>
+<p>Add a section for the agent to <code>mads.ini</code>, with the topic to read and the script to run:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode ini code-with-copy"><code class="sourceCode ini"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[imu_lowpass]</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="dt">sub_topic </span><span class="ot">=</span><span class="st"> ["imu"]</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="dt">script_file </span><span class="ot">=</span><span class="st"> "/path/to/lowpass_acc.lua"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Then start it, using the section name as the agent name:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mads</span> filter lua.plugin <span class="at">-n</span> imu_lowpass</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The agent publishes on its own topic, <code>imu_lowpass</code>, unless you set <code>pub_topic</code>. The plugin puts the script’s results under <code>payload</code>, so in the dashboard they are <code>/imu_lowpass/payload/raw</code> and <code>/imu_lowpass/payload/lp</code>. The dashboard shows them as any other field, provided that it subscribes to that topic.</p>
+<p>From version 3.1.0 of the plugin, <code>hot_reload = true</code> in the same section reloads the script when you save it, as the dashboard does. The same plugin also runs scripts as sources and sinks: see <a href="https://github.com/mads-net/lua_plugin" target="_blank">its README</a>.</p>
+</section>
+</section>
 </section>
 <section id="layouts-session-and-export" class="level1">
 <h1>Layouts, session and export</h1>
@@ -990,6 +1145,15 @@ Tip
 </ul>
 <p><strong>File → Save layout…</strong> saves the same things to a JSON file of your choice. Load one with <strong>File → Load layout…</strong>, or at start with <code>--layout FILE</code>, to keep different setups for different experiments. <strong>File → Reset saved settings…</strong> deletes the session and the list of script folders, so the next start uses the defaults.</p>
 <p><strong>File → Export HDF5</strong> saves the buffered data, the whole session or just the timeline window, derived <code>~</code> topics included. There is one group per keypath, with a <code>t</code> dataset (times in seconds) and a <code>value</code> dataset. For a permanent record of a whole experiment, use the <a href="../guides/hdf5.html">HDF5 logger</a> agent instead.</p>
+<section id="browsing-and-exporting-hdf5-files" class="level2">
+<h2 class="anchored" data-anchor-id="browsing-and-exporting-hdf5-files">Browsing and exporting HDF5 files</h2>
+<p><a href="https://github.com/pbosetti/h5grab" target="_blank"><strong>h5grab</strong></a> is a terminal tool to browse HDF5 files and export their tables as CSV or JSON. It reads each numeric or string field of a dashboard export as a table with the columns <code>t</code> and <code>value</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">h5grab</span> session.h5                                 <span class="co"># interactive browser</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="ex">h5grab</span> ls session.h5 <span class="at">--tables</span>                     <span class="co"># list what can be exported</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="ex">h5grab</span> export session.h5 /imu/temp/cpu <span class="at">-o</span> cpu.csv <span class="co"># one field</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="ex">h5grab</span> export session.h5 <span class="at">--all</span> <span class="at">-f</span> csv <span class="at">-d</span> out/     <span class="co"># every field, one file each</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>For an array field such as <code>/imu/acc</code>, the times and the values are two separate tables, <code>/imu/acc/t</code> and <code>/imu/acc/value</code>. Its elements, such as <code>/imu/acc[0]</code>, have both columns. h5grab also opens the files written by the HDF5 logger. See <a href="https://github.com/pbosetti/h5grab" target="_blank">its repository</a> for how to install it and for all its options.</p>
+</section>
 </section>
 <section id="troubleshooting" class="level1">
 <h1>Troubleshooting</h1>

@@ -34,13 +34,13 @@
       "/guides/hdf5.html",
       "/guides/OTA_plugins.html",
       "/guides/worker.html",
-      "/guides/services.html",
       "/guides/plugins.html",
+      "/guides/services.html",
       "/guides/structure.html",
-      "/guides/contribute.html",
       "/guides/containerized.html",
-      "/guides/rpio.html",
+      "/guides/contribute.html",
       "/guides/python_agent.html",
+      "/guides/rpio.html",
       "/guides/zeroconf.html"
     ]
   }
